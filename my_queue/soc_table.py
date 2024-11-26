@@ -7,7 +7,6 @@ class AddrItem():
             "tarIP": addr[2],
             "tarPort": addr[3],  # addr, 先内网再外网
         }
-
     
     def deprecate(self):
         """
@@ -91,6 +90,18 @@ class SocTable():
         self.slist[INDEX] = (0,0)
         self.slist[INDEX][0] = socc
         self.slist[INDEX][1] = smch
+    
+    def get_soc(self, INDEX):
+        """
+        输入一个INDEX，返回对应soc
+        """
+        return self.slist[INDEX][0]
+    
+    def get_smch(self, INDEX):
+        """
+        输入一个INDEX，返回对应smch
+        """
+        return self.slist[INDEX][1]
 
 
 if __name__=="__main__":
