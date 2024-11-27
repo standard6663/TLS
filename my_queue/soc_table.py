@@ -7,7 +7,6 @@ class AddrItem():
             "tarIP": addr[2],
             "tarPort": addr[3],  # addr, 先内网再外网
         }
-
     
     def deprecate(self):
         """
@@ -38,13 +37,13 @@ class AddrTable(list):
         i = 0
         if addr[2] == 'ANY' and addr[3] == 'ANY':       #只搜索客户主机
             for item in self:
-                if item['Exist'] > 0 and item["hostIP"] == addr[0] and item["hostPort"] == addr[1]:
+                if item.dic['Exist'] > 0 and item.dic["hostIP"] == addr[0] and item.dic["hostPort"] == addr[1]:
                     return i        #INDEX
                 i += 1
             return None
         else:
             for item in self:
-                if item["hostIP"] == addr[0] and item["hostPort"] == addr[1] and item["tarIP"] == addr[2] and item["tarPort"] == addr[3]:
+                if item.dic["hostIP"] == addr[0] and item.dic["hostPort"] == addr[1] and item.dic["tarIP"] == addr[2] and item.dic["tarPort"] == addr[3]:
                     return i        #INDEX
                 i += 1
             return None
@@ -52,7 +51,7 @@ class AddrTable(list):
     def _findExist(self):
         i = 0
         for item in self:
-            if item["Exist"] == -1:
+            if item.dic["Exist"] == -1:
                 return i
             i += 1
         return None
@@ -65,7 +64,7 @@ class AddrTable(list):
         """
         将对应项置0
         """
-        self[index]["Exist"] = 0
+        self[index].dic["Exist"] = 0
 
     def pop(self, index):
         """
@@ -91,6 +90,18 @@ class SocTable():
         self.slist[INDEX] = (0,0)
         self.slist[INDEX][0] = socc
         self.slist[INDEX][1] = smch
+    
+    def get_soc(self, INDEX):
+        """
+        输入一个INDEX，返回对应soc
+        """
+        return self.slist[INDEX][0]
+    
+    def get_smch(self, INDEX):
+        """
+        输入一个INDEX，返回对应smch
+        """
+        return self.slist[INDEX][1]
 
 
 if __name__=="__main__":
