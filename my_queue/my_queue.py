@@ -19,7 +19,7 @@ def print_and_accept(pkt, adtbl):
         ack = tcp_pkt.ack
         
         # 创建 SocItem 实例并打印
-        addr = (dst_ip, dst_port,src_ip, src_port)
+        addr = (src_ip, src_port,dst_ip, dst_port)
         adtbl.append(addr)
         adtbl.show()
     # 接受数据包，继续处理
