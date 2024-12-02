@@ -5,6 +5,9 @@ from functools import partial
 
 # 定义回调函数，处理队列中的数据包
 def print_and_accept(pkt, adtbl):
+    """
+    adtbl是共享字典变量：addr:proxy_socket
+    """
     data = pkt.get_payload()  # 获取数据包的原始数据
     pkt_ip = IP(data)  # 使用 Scapy 解析 IP 数据包
 
@@ -20,7 +23,8 @@ def print_and_accept(pkt, adtbl):
         
         # 创建 SocItem 实例并打印
         addr = (src_ip, src_port,dst_ip, dst_port)
-        adtbl.append(addr)
+        if addr not in adtbl:
+            adtbl[addr] = None          #？？？
         adtbl.show()
     # 接受数据包，继续处理
     pkt.accept()

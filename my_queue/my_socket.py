@@ -1,44 +1,74 @@
 import socket
-from soc_table import *
-import queue
 from threading import Thread
 import time
-from multiprocessing import Process, Manager
+import queue as qu
+from multiprocessing import Process, Manager, Queue
 from my_queue import run
 
 sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 sock.bind(('192.168.0.112', 443))
-_addr_table = AddrTable()
-"""
-_addr_table共享变量
-"""
-_soc_table = SocTable()
 
-send2Host_queue = queue.Queue()
 
-def my_accept():
+manager = Manager()
+
+class ProxyQueue1(Queue):
     """
-    EXPORT
-    <thread>
-    包装sock.accept
-    为了不处理TCP连接，需要透明代理打开自己的443端口
-	然后所有的入站包地址 被视为  源 IP：port；my_ip: 443
-	查AddrTable表， 找到对应的源 IP：port， 返回表项的序号！！成为一个连接的令牌
+    准备请求远程主机
     """
-    while(1):
-        socc, addr = sock.accept()
-        client_ip, client_port = addr
-    # 找到源 IP：port， 返回表项的序号！！成为一个连接的令牌
-        INDEX = _addr_table.findAddr(client_ip, client_port,'ANY','ANY')
-        _soc_table.insert(INDEX, socc, None)
-        return INDEX
+    def show(self, elem):
+        addr, plein = elem
+        print(f"[proxy:]内网客户机 {addr[0]}: {addr[1]}")
+        print(f"    请求远端服务器 {addr[2]}: {addr[3]}")
+        print(f"    明文为：{plein}")
+    
+    def put(self, elem):
+        super().put(elem)
+        self.show(elem)
 
-def my_send(INDEX, payload):
+class ProxyQueue2(Queue):
+    """
+    收到远程主机回复
+    """
+    def show(self, elem):
+        addr, plein = elem
+        print(f"[proxy:]远端服务器 {addr[2]}: {addr[3]}]")
+        print(f"    回复内网客户机 {addr[0]}: {addr[1]}]")
+        print(f"    明文为：{plein}")
+    
+    def put(self, elem):
+        super().put(elem)
+        self.show(elem)
+
+
+def init_data_structure():
+    # 共享字典,用于存储需要映射和建立socket连接的流量信息
+    shared_dict = manager.dict()
+
+    # 出站队列,用于存储host_side的出站流量，
+    # 握手消息 + 真实服务器的返回
+    send2Host_queue = qu.Queue()
+
+    # 协议状态机队列,用于存储映射后的套接字对象和协议状态机的映射,变相的做了加锁
+    protocol_state_queue = qu.Queue()
+
+    #代理模块的发送队列
+    send_AppData_Queue = ProxyQueue1()
+    recv_Appdata_queue = ProxyQueue2()
+
+
+    return shared_dict, send2Host_queue, protocol_state_queue, send_AppData_Queue, recv_Appdata_queue
+
+
+soc_table, send2Host_queue, protocol_state_queue, send_AppData_Queue, recv_Appdata_queue = init_data_structure()
+
+
+
+def my_send(ADDR, payload):
     """
     EXPORT
     由透明代理状态机调用，用来向客户端发送握手数据或真实服务器回复
     """
-    send2Host_queue.put((INDEX, payload))
+    send2Host_queue.put((ADDR, payload))
 
 def _send():
     """
@@ -48,14 +78,14 @@ def _send():
     """
     print("[*]send thread start")
     while not send2Host_queue.empty():
-        INDEX, payload = send2Host_queue.get()
-        _soc_table.get_soc(INDEX).send(payload)
+        ADDR, payload = send2Host_queue.get()
+        soc_table[ADDR].send(payload)
 
-def my_recv(INDEX):
+def my_recv(ADDR):
     """
     EXPORT
     """
-    return _soc_table.get_soc(INDEX).recv(1024)
+    return soc_table[ADDR].recv(1024)
 
 def play():
     while(1):
@@ -65,16 +95,8 @@ def play():
 def show2():
     while(1):
         time.sleep(100)
-        addr_table.obj.show()
+        print(soc_table)
         
-if __name__ == '__main__':
-    addr_table = Manager().Namespace()
-    addr_table.obj = AddrTable()
-    sock.listen(10)
-    queue_process = Process(target=run, args=(addr_table.obj,))
-    queue_process.start()
-    accept_thread = Thread(target=my_accept)
-    accept_thread.start()
     """
     
     
