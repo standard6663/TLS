@@ -6,31 +6,50 @@ import subprocess
 import re
 
 def find_nat_port(src_ip, src_port):
-    """
-    使用 conntrack 查找 NAT 转换后的端口
-    """
     try:
-        # 运行 conntrack 命令
-        result = subprocess.run(["sudo", "conntrack", "-L"],
-                                stdout=subprocess.PIPE,
-                                text=True)
-        if result.returncode != 0:
-            raise Exception("Failed to run conntrack")
-
-        # 匹配 NAT 转换信息
-        pattern = re.compile(rf"src={src_ip} sport={src_port}.*dport=(\d+)")
-        for line in result.stdout.splitlines():
-            match = pattern.search(line)
-            if match:
-                nat_port = int(match.group(1))
-                print(f"Found NAT mapping for {src_ip}:{src_port} -> {nat_port}")
-                return nat_port
-
-        raise Exception(f"No NAT mapping found for {src_ip}:{src_port}")
-
+        # 执行conntrack命令
+        result = subprocess.run(['sudo', 'conntrack', '-L'], 
+                              capture_output=True, 
+                              text=True)
+        
+        # 按行处理输出
+        for line in result.stdout.split('\n'):
+            if not line.startswith('tcp'):
+                continue
+                
+            # 提取两组完整的地址信息
+            pattern = r'src=(\d+\.\d+\.\d+\.\d+).*?dst=(\d+\.\d+\.\d+\.\d+).*?sport=(\d+).*?dport=(\d+).*?src=(\d+\.\d+\.\d+\.\d+).*?dst=(\d+\.\d+\.\d+\.\d+).*?sport=(\d+).*?dport=(\d+)'
+            matches = re.search(pattern, line)
+            
+            if not matches:
+                continue
+                
+            # 提取所有信息
+            orig_src_ip = matches.group(1)
+            orig_sport = matches.group(3)
+            reply_dst_ip = matches.group(6)
+            reply_dport = matches.group(8)
+            
+            # 匹配源IP和源端口
+            if orig_src_ip == src_ip and orig_sport == src_port:
+                # 检查是否发生NAT转换
+                if orig_src_ip != reply_dst_ip:
+                    return f"发生NAT转换: {orig_src_ip}:{orig_sport} -> {reply_dst_ip}:{reply_dport}"
+                else:
+                    return f"未发生NAT转换: {orig_src_ip}:{orig_sport}"
+                    
+        return "未找到匹配的连接"
+        
+    except subprocess.CalledProcessError as e:
+        return f"执行命令失败: {e}"
     except Exception as e:
-        print(f"Error finding NAT port: {e}")
-        return None
+        return f"发生错误: {e}"
+
+# 使用示例
+src_ip = "192.168.154.128"
+src_port = "52858"
+result = check_nat(src_ip, src_port)
+print(result)
 
 # 定义回调函数，处理队列中的数据包
 def print_and_accept(pkt, adtbl):
