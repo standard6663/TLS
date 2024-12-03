@@ -45,12 +45,6 @@ def find_nat_port(src_ip, src_port):
     except Exception as e:
         return f"发生错误: {e}"
 
-# 使用示例
-src_ip = "192.168.154.128"
-src_port = "52858"
-result = check_nat(src_ip, src_port)
-print(result)
-
 # 定义回调函数，处理队列中的数据包
 def print_and_accept(pkt, adtbl):
     """
