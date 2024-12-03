@@ -2,6 +2,35 @@ from netfilterqueue import NetfilterQueue
 import socket
 from scapy.all import IP, TCP
 from functools import partial
+import subprocess
+import re
+
+def find_nat_port(src_ip, src_port):
+    """
+    使用 conntrack 查找 NAT 转换后的端口
+    """
+    try:
+        # 运行 conntrack 命令
+        result = subprocess.run(["sudo", "conntrack", "-L"],
+                                stdout=subprocess.PIPE,
+                                text=True)
+        if result.returncode != 0:
+            raise Exception("Failed to run conntrack")
+
+        # 匹配 NAT 转换信息
+        pattern = re.compile(rf"src={src_ip} sport={src_port}.*dport=(\d+)")
+        for line in result.stdout.splitlines():
+            match = pattern.search(line)
+            if match:
+                nat_port = int(match.group(1))
+                print(f"Found NAT mapping for {src_ip}:{src_port} -> {nat_port}")
+                return nat_port
+
+        raise Exception(f"No NAT mapping found for {src_ip}:{src_port}")
+
+    except Exception as e:
+        print(f"Error finding NAT port: {e}")
+        return None
 
 # 定义回调函数，处理队列中的数据包
 def print_and_accept(pkt, adtbl):
@@ -24,7 +53,13 @@ def print_and_accept(pkt, adtbl):
         # 创建 SocItem 实例并打印
         addr = (src_ip, src_port,dst_ip, dst_port)
         if addr not in adtbl:
-            adtbl[addr] = None          #？？？
+            nat_port = find_nat_port(src_ip, src_port)
+            adtbl[addr] = nat_port  # 更新字典
+            print(f"Added NAT mapping: {addr} -> {nat_port}")
+
+        # 打印 NAT 映射表
+        print(f"NAT table: {adtbl}")
+
         adtbl.show()
     # 接受数据包，继续处理
     pkt.accept()
