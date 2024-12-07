@@ -2,12 +2,13 @@ import socket
 from threading import Thread
 import time
 from queue import Queue as qu
+from multiprocessing import context
 from multiprocessing import Process, Manager
 from multiprocessing.queues import Queue as Qu
 from my_queue import run
 
 sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-sock.bind(('192.168.0.112', 443))
+sock.bind(('192.168.4.1', 443))
 
 
 manager = Manager()
@@ -33,6 +34,10 @@ class ProxyQueue2(Qu):
     收到远程主机回复，被所有子进程共享
     addr是四元组
     """
+    def __init__(self, maxsize=0):
+        ctx = context._default_context.get_context()
+        super().__init__(0,ctx=ctx)
+
 
     def show(self, elem):
         addr, plein = elem
@@ -85,13 +90,13 @@ def _send():
     print("[*]send thread start")
     while not send2Host_queue.empty():
         ADDR, payload = send2Host_queue.get()
-        soc_table[ADDR].send(payload)
+        soc_table[ADDR][0].send(payload)
 
 def my_recv(ADDR):
     """
     EXPORT
     """
-    return soc_table[ADDR].recv(1024)
+    return soc_table[ADDR][0].recv(1024)
 
 def play():
     while(1):

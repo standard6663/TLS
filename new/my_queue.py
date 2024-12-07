@@ -2,7 +2,8 @@ from netfilterqueue import NetfilterQueue
 import socket
 from scapy.all import IP, TCP
 from functools import partial
-
+import struct
+from scapy.all import raw
 import subprocess
 import re
 
@@ -35,25 +36,27 @@ def find_nat_port(src_ip, src_port):
             if orig_src_ip == src_ip and orig_sport == src_port:
                 # 检查是否发生NAT转换
                 if orig_src_ip != reply_dst_ip:
-                    return f"发生NAT转换: {orig_src_ip}:{orig_sport} -> {reply_dst_ip}:{reply_dport}"
+                    return reply_dport
                 else:
-                    return f"未发生NAT转换: {orig_src_ip}:{orig_sport}"
+                    return orig_sport
                     
-        return "未找到匹配的连接"
+        return None
         
     except subprocess.CalledProcessError as e:
-        return f"执行命令失败: {e}"
+        raise f"执行命令失败: {e}"
     except Exception as e:
-        return f"发生错误: {e}"
+        raise f"发生错误: {e}"
 
 # 定义回调函数，处理队列中的数据包
 def print_and_accept(pkt, adtbl):
     """
-    adtbl是共享字典变量：(host.IP, host.port)->mapped port
+    adtbl是共享字典变量：(host.IP, host.port)->target.IP,target.port,mapped port
     """
-    data = pkt.get_payload()  # 获取数据包的原始数据
-    pkt_ip = IP(data)  # 使用 Scapy 解析 IP 数据包
-
+    #print("[**]subproc in-station packet")
+    ip_bytes = pkt.get_payload()  # 获取数据包的原始数据
+    print(ip_bytes.hex()+str(len(ip_bytes)))
+    pkt_ip = IP(ip_bytes)  # 使用 Scapy 解析 IP 数据包
+    #pkt_ip.show()
     # 如果是 TCP 数据包
     if pkt_ip.haslayer(TCP):
         tcp_pkt = pkt_ip[TCP]
@@ -63,11 +66,64 @@ def print_and_accept(pkt, adtbl):
         dst_port = tcp_pkt.dport
         seq = tcp_pkt.seq
         ack = tcp_pkt.ack
+    # 提取扩展字段，提取真实IP
+
+        prev_dst_ip = dst_ip
+        ihl = pkt_ip.ihl  # IP头长度（以32位字为单位）
+        ip_header = ip_bytes[:ihl * 4]  # 获取IP头部分字节串
+        IP_payload = ip_bytes[ihl * 4:]
         
+        len_all = len(ip_bytes)
+        # 打印IP头长度
+        print(f"IP header length: {ihl * 4}")
+
+        # 打印前 20 字节
+        #print("前 20 字节:")
+        #print(ip_bytes[:20])
+
+        # 打印 20 到 36 字节
+        #print("\n20 到 36 字节:")
+        #print(ip_bytes[20:36])
+
+
+        # 提取扩展字段（修改后的源IP和目的IP）
+        if ip_bytes[0] == 73:       #'H'
+            prev_src_ip_bytes = ip_bytes[24:28]  # 修改后的源IP
+            prev_dst_ip_bytes = ip_bytes[28:32]  # 修改后的目的IP
+            
+            print(f"Prev Src IP bytes: {prev_src_ip_bytes.hex()}")
+            print(f"Prev Dst IP bytes: {prev_dst_ip_bytes.hex()}")
+            
+            # 解析IP地址
+            if prev_src_ip_bytes and prev_dst_ip_bytes:
+                prev_src_ip = '.'.join(map(str, struct.unpack("!BBBB", prev_src_ip_bytes)))
+                prev_dst_ip = '.'.join(map(str, struct.unpack("!BBBB", prev_dst_ip_bytes)))
+                print(f"Previous Source IP: {prev_src_ip}, Previous Destination IP: {prev_dst_ip}")
+            else:
+                pass
+                print("No valid source or destination IP bytes extracted.")
+            len_all -= 16
+        len_str = struct.pack("!H", len_all)        #2 bytes
+        all_ip = ip_bytes[0:20] + IP_payload
+        all_ip = b'E'+all_ip[1:2]+len_str+all_ip[4:]        #修改报头长度
+        
+        pk2_2 = IP(all_ip)
+        # 去除掉可选字节12字节
+        # 删除 12 字节时间戳选项并重新构建数据包
+        del pk2_2[TCP].chksum
+        del pk2_2[IP].chksum
+        #pk2_2.show()
+        pk3_3 = pk2_2.__class__(bytes(pk2_2))
+
+        pk3_3.show()
+        # 更新数据包负载
+        pkt.set_payload(raw(pk3_3))  # 设置新的数据包负载
+
         addr = (src_ip, src_port)
         if addr not in adtbl:
             nat_port = find_nat_port(src_ip, src_port)
-            adtbl[addr] = (dst_ip, dst_port, nat_port)          
+            adtbl[addr] = (prev_dst_ip, dst_port, nat_port)
+            print(f"sIP: {src_ip};sPort: {src_port} -> {prev_dst_ip}, {nat_port}")          
     # 接受数据包，继续处理
     pkt.accept()
 

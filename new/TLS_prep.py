@@ -10,7 +10,8 @@ from scapy.layers.tls.crypto import *
 
 from cryptography import x509
 from cryptography.hazmat.backends import default_backend
-from cryptography.hazmat.primitives import serialization
+from cryptography.x509.oid import NameOID, ExtensionOID
+from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec,rsa, padding
 from scapy.layers.x509 import X509_Cert
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
@@ -49,6 +50,7 @@ def is_TLS(payload):
     """
     判断一个TCP载荷是否为TLS协议报文，并判断版本，不要import scapy
     """
+    print(payload[5:])
     if len(payload) < 5:
         return -1
     

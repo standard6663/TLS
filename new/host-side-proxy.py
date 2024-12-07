@@ -30,9 +30,12 @@ def my_accept():
     简单来说，就是所有主进程的ADDR都是两元组，
     代理模块子进程内部使用四元组，和主进程通信使用两元组
     """
+    print("[##]accept starts")
     while(1):
         socc, addr = sock.accept()
         _addr = (addr[0], addr[1])
+        print("[**]one socket",_addr)
+
         if addr_table[_addr] is not None:
             soc_table[_addr] = (socc, None)
             t = Thread(target=real_host_proxy, args=(_addr,))
@@ -81,6 +84,7 @@ def real_host_proxy(ADDR):
         payload = my_recv(ADDR)     #监听tcp 载荷
         #分析payload
         ver = is_TLS(payload)
+        #print(ver)
         if ver != -1:
             if soc_table[ADDR][1] is None:      # 不存在状态机
                 if ver == 2:
@@ -88,14 +92,14 @@ def real_host_proxy(ADDR):
             else:
                 smch = soc_table[ADDR][1]
             RET = smch.handle_data(payload)     #修改parse_data, ret of handle，增加消息发送，增加证书管理
-        if RET == 'IN_HANDSHAKE':
-            pass
-        elif RET == 'HANDSHAKE_SUCCESS':
-            after_TLS(ADDR)     #打开代理模块
-        elif RET == 'END':
-            pass         #发生错误或者alert或者连接断开，未知
-        else:
-            send_AppData_Queue.put((ADDR, RET))
+            if RET == 'IN_HANDSHAKE':
+                pass
+            elif RET == 'HANDSHAKE_SUCCESS':
+                after_TLS(ADDR)     #打开代理模块
+            elif RET == 'END':
+                pass         #发生错误或者alert或者连接断开，未知
+            else:
+                send_AppData_Queue.put((ADDR, RET))
                      
 
 """
@@ -183,6 +187,7 @@ if __name__ == '__main__':
     queue_process.start()
     accept_thread = Thread(target=my_accept)
     accept_thread.start()
+    print("[##]host-proxy proc starts")
     dispatch_commands_thread = Thread(target=dispatch_commands)
     dispatch_commands_thread.start()
     dispatch_forward_thread = Thread(target=dispatch_forward)
