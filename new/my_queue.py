@@ -114,8 +114,8 @@ def print_and_accept(pkt, adtbl):
         del pk2_2[IP].chksum
         #pk2_2.show()
         pk3_3 = pk2_2.__class__(bytes(pk2_2))
-
-        pk3_3.show()
+        print("this is print and accept")
+        #pk3_3.show()
         # 更新数据包负载
         pkt.set_payload(raw(pk3_3))  # 设置新的数据包负载
 
@@ -127,19 +127,49 @@ def print_and_accept(pkt, adtbl):
     # 接受数据包，继续处理
     pkt.accept()
 
+
+def change(pkt,adtbl):
+    """
+    adtbl是共享字典变量：(host.IP, host.port)->target.IP,target.port,mapped port
+    """
+    print("[**]subproc ot-station packet")
+    ip_bytes = pkt.get_payload()  # 获取数据包的原始数据
+    print(ip_bytes.hex()+str(len(ip_bytes)))
+    pkt_ip = IP(ip_bytes)  # 使用 Scapy 解析 IP 数据包
+    #pkt_ip.show()
+    # 如果是 TCP 数据包
+    if pkt_ip.haslayer(TCP):
+        tcp_pkt = pkt_ip[TCP]
+        hIP = pkt_ip[IP].dst
+        h_port = tcp_pkt[TCP].dport
+        _addr = (hIP, h_port)
+        rIP,rPort,_ = adtbl[_addr]
+        pkt_ip[IP].src = rIP
+        #tcp_pkt[TCP].sport = rPort
+        pk3_3 = pkt_ip.__class__(bytes(pkt_ip))
+        print("this is change")
+        pk3_3.show()
+        # 更新数据包负载
+        pkt.set_payload(raw(pk3_3))  # 设置新的数据包负载
+
+    pkt.accept()
+
+
 def run(adtbl):
     # 创建 NetfilterQueue 实例
-    nfqueue = NetfilterQueue()
-
+    nfqueue = NetfilterQueue()  
     # 绑定队列 0，并设置回调函数
-    nfqueue.bind(0, partial(print_and_accept, adtbl = adtbl))
-
+    nfqueue.bind(0, partial(print_and_accept, adtbl = adtbl))   
     # 获取文件描述符并创建 Unix 套接字
     s = socket.fromfd(nfqueue.get_fd(), socket.AF_UNIX, socket.SOCK_STREAM)
-
-    # 启动事件循环，捕获并处理数据包
-
     nfqueue.run_socket(s)
+    
 
+def run1(adtbl):
+    nfqueue1 = NetfilterQueue()
+    nfqueue1.bind(1, partial(change, adtbl = adtbl))
+    s1 = socket.fromfd(nfqueue1.get_fd(), socket.AF_UNIX, socket.SOCK_STREAM)
+    # 启动事件循环，捕获并处理数据包
+    nfqueue1.run_socket(s1)
 
 

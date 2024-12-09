@@ -1,7 +1,7 @@
 from multiprocessing import Process, Manager, Queue
 from threading import Thread
 import queue as qu  #线程间队列
-from my_queue import run
+from my_queue import run,run1
 from my_socket import *
 from TLS_prep import *
 from TLSv2 import SSL_v2_HandshakeStateMachine
@@ -184,17 +184,19 @@ def dispatch_inside(recv_Appdata_Queue):
 if __name__ == '__main__':
     sock.listen(10)
     queue_process = Process(target=run, args=(addr_table,))      #打开队列监听
+    #queue_process2 = Process(target=run1, args=(addr_table,))
     queue_process.start()
-    accept_thread = Thread(target=my_accept)
-    accept_thread.start()
+    #queue_process2.start()
+    #accept_thread = Thread(target=my_accept)
+    #accept_thread.start()
     print("[##]host-proxy proc starts")
-    dispatch_commands_thread = Thread(target=dispatch_commands)
-    dispatch_commands_thread.start()
-    dispatch_forward_thread = Thread(target=dispatch_forward)
-    dispatch_forward_thread.start()
-    dispatch_inside_thread = Thread(target=dispatch_inside, args=(recv_Appdata_queue,))
-    dispatch_inside_thread.start()
+    # dispatch_commands_thread = Thread(target=dispatch_commands)
+    # dispatch_commands_thread.start()
+    # dispatch_forward_thread = Thread(target=dispatch_forward)
+    # dispatch_forward_thread.start()
+    # dispatch_inside_thread = Thread(target=dispatch_inside, args=(recv_Appdata_queue,))
+    # dispatch_inside_thread.start()
 
 
-    queue_process.join()
-    accept_thread.join()
+    #queue_process.join()
+    #accept_thread.join()
