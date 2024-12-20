@@ -1,12 +1,11 @@
 from multiprocessing import Process, Manager, Queue
 from threading import Thread
-import queue as qu  #线程间队列
+from queue import Queue as qu  #线程间队列
 from my_queue import run
-from out_queue import run1
 from my_socket import *
 from TLS_prep import *
 from TLSv2 import SSL_v2_HandshakeStateMachine
-
+import time
 import ssl
 """
 my_accept
@@ -17,6 +16,9 @@ addr_table, soc_table,
 send2Host_queue, protocol_state_queue, 
 send_AppData_Queue, recv_Appdata_queue,cmd_queue
 """
+
+addr_table, soc_table, send2Host_queue, protocol_state_queue, send_AppData_Queue, recv_Appdata_queue,cmd_queue = init_data_structure()
+
 def my_accept():
     """
     EXPORT
@@ -36,12 +38,34 @@ def my_accept():
         socc, addr = sock.accept()
         _addr = (addr[0], addr[1])
         print("[**]one socket",_addr)
+        #if _addr not in addr_table:
+        soc_table[_addr] = [socc, None]
+        t = Thread(target=real_host_proxy, args=(_addr,))
+        t.start()           #没有 join，有待商榷
 
-        if addr_table[_addr] is not None:
-            soc_table[_addr] = (socc, None)
-            t = Thread(target=real_host_proxy, args=(_addr,))
-            t.start()           #没有 join，有待商榷
+def my_recv(ADDR):
+    """
+    EXPORT
+    """
+    try:
+        payload = soc_table[ADDR][0].recv(4096)
+    except ConnectionResetError:
+        print(f"[**] the socket{ADDR} is over")
+        del addr_table[ADDR]        #释放字典项
+        return -1
+    return payload
 
+def my_send(q):
+    """
+    <thread>
+    不断从队列中取出数据， 发送给对应的socket
+    task_done: 配对用于.join()， 表明队列中的任务已经完成,当全部完成解除阻塞
+    """
+    print("[*]send thread start")
+    
+    while True:
+        ADDR, payload = q.get()
+        soc_table[ADDR][0].send(payload)
 
 
 cmd_queue_dict = {}
@@ -57,10 +81,11 @@ def after_TLS(ADDR):
     c_qu = Queue()      #子进程和主进程共享队列
     cmd_queue_dict[ADDR] = c_qu
     #查addr_table拿真实远程地址
+    print("[****] after tls starts", ADDR)
     r_IP,r_port,port = addr_table[ADDR]
     _addr = (ADDR[0],ADDR[1],r_IP,r_port)       #变成四元组
     #new_proxy_proc(_addr, port,c_qu, send_AppData_Queue, recv_Appdata_queue)
-    subproc = Process(target=new_proxy_proc, args=(_addr, port, c_qu, send_AppData_Queue, recv_Appdata_queue)).start()
+    subproc = Process(target=new_proxy_proc, args=(_addr, port, c_qu, recv_Appdata_queue))
     #启动子进程，并将子进程的cmd_queue和send_AppData_Queue, recv_Appdata_queue传给子进程
     subproc.start()
     cmd_queue.put((ADDR,"start",None))
@@ -81,12 +106,19 @@ def real_host_proxy(ADDR):
     每个ADDR绑定一个线程，该线程负责所有的处理
     ADDR是hostIP两元组
     """
+    print("[***]real-host-proxy starts")
     while True:
         payload = my_recv(ADDR)     #监听tcp 载荷
+        if payload == -1:
+            soc_table[ADDR][0].close()
+            del soc_table[ADDR][1]
+            del soc_table[ADDR]
+            #还有后续，处理客户端的连接断开后还要断开远程
+            break
         #分析payload
         ver = is_TLS(payload)
-        #print(ver)
         if ver != -1:
+            print("[##]in tls session",ver)
             if soc_table[ADDR][1] is None:      # 不存在状态机
                 if ver == 2:
                     smch = SSL_v2_HandshakeStateMachine(ADDR,send2Host_queue)    #绑定发送队列
@@ -100,7 +132,10 @@ def real_host_proxy(ADDR):
             elif RET == 'END':
                 pass         #发生错误或者alert或者连接断开，未知
             else:
-                send_AppData_Queue.put((ADDR, RET))
+                for ret in RET:
+                    if ret:
+                        send_AppData_Queue.put((ADDR, ret))
+            soc_table[ADDR][1] = smch
                      
 
 """
@@ -122,7 +157,7 @@ def start(ADDR,port):
     """
     # 创建套接字
     client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    client_socket.bind(('192.1.0.114',port))
+    client_socket.bind(('192.168.0.112',port))
     ssl_socket = ssl.wrap_socket(client_socket)  # 为套接字启用 HTTPS
     #local_port = ssl_socket.getsockname()[1]  # 获取自动分配的本地端口
     #不对！不是自动分配，而是根据NAT分配结果开进程
@@ -174,30 +209,35 @@ def dispatch_inside(recv_Appdata_Queue):
     """
     <thread>
     """
-    while recv_Appdata_Queue.empty() is False:
+    while True:
         ADDR, appdata = recv_Appdata_Queue.get()
         # 处理接收到的AppData
         _addr = (ADDR[0],ADDR[1])
         smch = soc_table[_addr][1]
         smch.send_data(appdata)
+        soc_table[_addr][1] = smch
 
 
 if __name__ == '__main__':
     sock.listen(10)
     queue_process = Process(target=run, args=(addr_table,))      #打开队列监听
-    queue_process2 = Process(target=run1, args=(addr_table,))
+
     queue_process.start()
-    queue_process2.start()
-    #accept_thread = Thread(target=my_accept)
-    #accept_thread.start()
+
+    accept_thread = Thread(target=my_accept)
+    accept_thread.start()
+    sendingthread = Thread(target=my_send, args=(send2Host_queue,))
+    sendingthread.start()
     print("[##]host-proxy proc starts")
-    # dispatch_commands_thread = Thread(target=dispatch_commands)
-    # dispatch_commands_thread.start()
-    # dispatch_forward_thread = Thread(target=dispatch_forward)
-    # dispatch_forward_thread.start()
-    # dispatch_inside_thread = Thread(target=dispatch_inside, args=(recv_Appdata_queue,))
-    # dispatch_inside_thread.start()
+    dispatch_commands_thread = Thread(target=dispatch_commands)
+    dispatch_commands_thread.start()
+    dispatch_forward_thread = Thread(target=dispatch_forward)
+    dispatch_forward_thread.start()
+    dispatch_inside_thread = Thread(target=dispatch_inside, args=(recv_Appdata_queue,))
+    dispatch_inside_thread.start()
 
 
-    #queue_process.join()
-    #accept_thread.join()
+    queue_process.join()
+    accept_thread.join()
+    sendingthread.join()
+    sock.close()

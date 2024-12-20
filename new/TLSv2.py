@@ -60,10 +60,10 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
 
         return nn_raw
     
-    def _parse_tls_sni(pkt):
+    def _parse_tls_sni(self,pkt):
             # 获取扩展部分
         sni = pkt['TLS Extension - Server Name']
-        return str(raw(sni.servernames[0])[3:])
+        return raw(sni.servernames[0])[3:].decode()
     
 
     def _decider_cipher_fromname(self, s):
@@ -73,7 +73,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
             if hasattr(suites, s):
                 cls = getattr(suites, s)        #get the class of the cipher
                 self.ciphersuite = cls()
-                print("[*]selected cipher:", self.ciphersuite)
+                #print("[*]selected cipher:", self.ciphersuite)
             return 1
         return None
 
@@ -82,7 +82,10 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         #目前只支持ECDHE-RSA
         for cipher in cipherlist:
             c = cipher
-            s = 'TLS_'+registry.TLS_CIPHER_SUITE_REGISTRY[c]
+            try:
+                s = 'TLS_'+registry.TLS_CIPHER_SUITE_REGISTRY[c]
+            except:
+                continue
             if self._decider_cipher_fromname(s) is not None:
                 break
 
@@ -151,7 +154,10 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         rawstr = b''
         for _msg in msglist:
             try:
-                rawstr += self._mk_TLS_record(raw(_msg[1]), type=_msg[0])
+                if isinstance(_msg[1], bytes):
+                    rawstr += self._mk_TLS_record(_msg[1], type=_msg[0])
+                else:
+                    rawstr += self._mk_TLS_record(raw(_msg[1]), type=_msg[0])
             except:
                 raise("[X]why msglist not in format")
         return TLS(rawstr, tls_session=tls_session)
@@ -172,7 +178,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         仅在Ephermeral key exchange时使用，用于签名服务器的临时公钥。
         """
         if self.sig == 'ecdsa':
-            print("[X]we haven't support ecdsa yet")
+            #print("[X]we haven't support ecdsa yet")
             pass
         elif self.sig == 'rsa':
             signature = self.tls_session.server_rsa_key.sign(
@@ -222,7 +228,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         #msgs = self.tls_session.handshake_messages
         
         for pkt in self.messagelist:
-            print(pkt)
+            #print(pkt)
             print('____')
 
     def _distinguish_three_pkts(self, pktlist):
@@ -231,21 +237,15 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         #目前先假设是一个三连包
         for pkt_elem in pktlist:
             if pkt_elem[0] == "change_cipher_spec":       #ccspec
-                if isinstance(pkt_elem[1], TLSChangeCipherSpec):
-                    self.inqueuebuf[1] = (20, pkt_elem[1])
-                else:
-                    pass
-            elif pkt_elem[0] == "application_data":   #enc-ed finished
+                self.inqueuebuf[1] = (20, pkt_elem[1])
+            elif pkt_elem[2] == "application_data":   #enc-ed finished
                 self.inqueuebuf[2] = (22, pkt_elem[1])
             elif pkt_elem[0] == "handshake":   #ckx
-                if isinstance(pkt_elem[1], TLSClientKeyExchange):
-                    self.inqueuebuf[0] = (22, pkt_elem[1])
-                else:
-                    pass
+                self.inqueuebuf[0] = (22, pkt_elem[1])
             else:
                 #其他类型数据，暂时不处理
                 pass
-    
+
     def _derive_keys(self):
         """
         is called after the master secret is obtained
@@ -296,8 +296,8 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         end_skip = start_skip + cipher_alg.key_len
         cipher_secret = key_block[start:end]
         cipher_oppo_secret = key_block[start_skip:end_skip]
-        print("会话密钥cipher_secret", cipher_secret.hex())
-        print("会话密钥cipher_oppo_secret", cipher_oppo_secret.hex())
+        #print("会话密钥cipher_secret", cipher_secret.hex())
+        #print("会话密钥cipher_oppo_secret", cipher_oppo_secret.hex())
         if cs.kx_alg.export:
             ###not used yet
             reqLen = cipher_alg.expanded_key_len
@@ -339,7 +339,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
             cipher = cipher_alg(cipher_secret)
             cipher2 = cipher_alg(cipher_oppo_secret)
         elif cipher_alg.type == "block":
-            print("[#]Block cipher key deviation, mind there is no IV")
+            #print("[#]Block cipher key deviation, mind there is no IV")
             iv = os.urandom(cipher_alg.block_size)
             if self._oppo_iv_explicit_init is not None:      #critical!the init value depends on the client's nonce, so on receiving it, the self._oppo_iv_explicit_init should be set
                 _iv = self._oppo_iv_explicit_init
@@ -357,7 +357,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
             #print("[##]Block cipher", iv, _iv)
             
         elif cipher_alg.type == "aead":
-            print("[#]AEAD cipher key deviation")
+            #print("[#]AEAD cipher key deviation")
             fixed_iv = key_block[start:end]     
             
             oppo_fixed_iv = key_block[start_skip:end_skip]
@@ -386,7 +386,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         blksz = self._enc_cipher.block_size
         pad_len = data[-1]      #?
         if pad_len > blksz:
-            print("[X] padding length is too long")
+            #print("[X] padding length is too long")
             return None
         return data[:-pad_len-1]
 
@@ -409,7 +409,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
             self.enc_seq += 1
             seq = self.enc_seq
         else:
-            print("[X]unknown layer type")
+            #print("[X]unknown layer type")
             seq = 0
         #每次解密，都需要更新序列号
         """
@@ -488,10 +488,19 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         pkt = TLS(payload)
         self.messagelist.append(payload[5:])   #remove the TLS header
         # pak1:client hello
-
-        self.tls_session = pkt.tls_session.mirror()
+        #[DEBUG] 2024.12.12 某些包无法拿到session
+        try:
+            self.tls_session = pkt.tls_session.mirror()
+        except:
+            pkt.show()
+            raise BaseException("[X] no session found")
+            
         #提取SNI
-        self.SNI = self._parse_tls_sni(pkt)
+        try:
+            self.SNI = self._parse_tls_sni(pkt)
+        except:
+            print("[X] no SNI")
+            return 'ERROR'
 
         #提取密码套件
         try:
@@ -521,7 +530,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         
         ssh2 = self._mk_TLS_record(sss)     #pak2:server hello
         server_hello2 = TLS(ssh2, tls_session=self.tls_session)
-        self._send_hanshake_msg(server_hello2)
+        self._send_hanshake_msg(ssh2)
 
         self.tls_session = server_hello2.tls_session
         self.state = SSL_HANDSHAKE_v2_STATES['SERVER_HELLO']
@@ -533,8 +542,12 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         构造证书
         发送证书
         """
-        CertModule(self.SNI)        
-        with open("certs/website_cert.der", "rb") as cert_file:
+        path_crt = f"./certs/{self.SNI}_cert.der"
+        #[DEBUG] 2024.12.16
+        #path_crt = "/home/unumtu/Desktop/TLS/new/certs/original_cert.crt"
+        if not os.path.exists(path_crt):
+            path_crt = CertModule(self.SNI)
+        with open(path_crt, "rb") as cert_file:
             cert_data = cert_file.read()
         cert1_len=len(cert_data)
         cert1=Cert(cert_data)
@@ -542,7 +555,8 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         self.tls_session.server_certs = [(cert1_len, cert1)]
         server_cert = TLSCertificate(certs=self.tls_session.server_certs) # certslen=cert1_len+3,msglen=cert1_len+6
         cert2=self._mk_TLS_record(raw(server_cert))             #pak3:certificate
-        
+        #[DEBUG]
+        #cert2=b"\x16\x03\x03\x04\x00\x0b\x00\x03\xfc"+1020 * b'A'
         self._send_hanshake_msg(cert2)
 
         self.state = SSL_HANDSHAKE_v2_STATES['SERVER_CERTIFICATE']
@@ -583,8 +597,8 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         #pak6: client key exchange
     
         self.tls_session = tempbuf.tls_session.mirror()
-        print("[#]主密钥:")
-        print(self.tls_session.master_secret.hex())
+        #print("[#]主密钥:")
+        #print(self.tls_session.master_secret.hex())
         
         try:
             if self.cipher_header_len >=2:
@@ -615,7 +629,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         handshake_msg = b"".join(self.messagelist)
         verify_data = self._prf.compute_verify_data("server", "write", handshake_msg, self.tls_session.master_secret)
 
-        print("[##] verify_data:", verify_data.hex())
+        #print("[##] verify_data:", verify_data.hex())
         fin_raw = b"\x14\x00\x00\x0c" + verify_data     #完整明文
         enc_server_finished = self._mk_encryption(fin_raw)
         pak2 = self._mk_TLS_record(enc_server_finished, type=22)
@@ -653,14 +667,14 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         """
         发送握手消息
         """
-        self.sendqueue.put(self.addr,msg)
+        self.sendqueue.put((self.addr,msg))
     
     def send_data(self, data):
         """
         发送应用层数据
         """
         e_data = self._mk_encryption(data, layertype=23)
-        self.sendqueue.put(self.addr,e_data)
+        self.sendqueue.put((self.addr,e_data))
 
     def handle_data(self, pkt):        #pkt是TLS层,type:class TLS
         """

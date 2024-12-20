@@ -4,12 +4,13 @@ from scapy.all import IP, TCP,ICMP
 from functools import partial
 import struct
 from scapy.all import raw
-import subprocess
-import re
+
+
+"""
 def change(pkt, adtbl):
-    """
-    adtbl是共享字典变量：(host.IP, host.port)->target.IP,target.port,mapped port
-    """
+    # 
+    # adtbl是共享字典变量：(host.IP, host.port)->target.IP,target.port,mapped port
+    # 
     ip_bytes = pkt.get_payload()  # 获取数据包的原始数据
     pkt_ip = IP(ip_bytes)  # 使用 Scapy 解析 IP 数据包
     if pkt_ip.haslayer(TCP):
@@ -18,25 +19,25 @@ def change(pkt, adtbl):
         h_IP = pkt_ip[IP].dst
         _addr = (h_IP, h_port)
         if _addr in adtbl:
+            #print("[*]host-side out one acc-pkt")
+            #print(adtbl)
             t_IP, t_port, _ = adtbl[_addr]
-        else:
-            raise("[X] unmatched connection")
-        pkt_ip[IP].src = t_IP
+            pkt_ip[IP].src = t_IP
 
 
-        del pkt_ip[IP].chksum
-        del pkt_ip[TCP].chksum
-        pk3_3 = pkt_ip.__class__(bytes(pkt_ip))
-        pk3_3.show()
-        # 更新数据包负载
-        pkt.set_payload(raw(pk3_3))  # 设置新的数据包负载
-
+            del pkt_ip[IP].chksum
+            del pkt_ip[TCP].chksum
+            pk3_3 = pkt_ip.__class__(bytes(pkt_ip))
+            # 更新数据包负载
+            pkt.set_payload(raw(pk3_3))  # 设置新的数据包负载
     pkt.accept()
+"""
 
+"""
 def run1(adtbl):
     # 创建 NetfilterQueue 实例
     nfqueue = NetfilterQueue()
-
+    #nfqueue.set_config(nfqueue.NFQNL_CFG_GSO, 0)  # 禁用GSO
     # 绑定队列 1，并设置回调函数
     nfqueue.bind(1, partial(change, adtbl=adtbl))
 
@@ -46,3 +47,4 @@ def run1(adtbl):
     # 启动事件循环，捕获并处理数据包
 
     nfqueue.run_socket(s)
+"""

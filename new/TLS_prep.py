@@ -49,24 +49,34 @@ SSL_HANDSHAKE_v2_STATES = {
 def is_TLS(payload):
     """
     判断一个TCP载荷是否为TLS协议报文，并判断版本，不要import scapy
+    [DEBUG] 2024.12.10
+    TLS判断版本是根据内部来的
     """
-    print(payload[5:])
-    if len(payload) < 5:
+    #print(payload[5:])
+    if len(payload) < 9:
         return -1
     
     content_type = payload[0]
     version_major = payload[1]
-    version_minor = payload[2]
+    version_minor_peu = payload[2]
     
     # 判断内容类型和版本是否合法
     if content_type not in (20, 21, 22, 23) or version_major != 3:
         return -1
-    if version_minor == 3:
-        return 2
-    elif version_minor == 3:
-        return 3
+    elif content_type == 23:        #密文
+        return version_minor_peu-1
     else:
-        return -1
+        sub_head_1 = payload[5+4]
+        version_minor = payload[5+5]
+        if version_minor_peu > version_minor:
+            return -1
+        else:
+            if version_minor == 3:
+                return 2
+            elif version_minor == 4:
+                return 3
+            else:
+                return -1
 
 def parse_data(payload):
     """
@@ -80,13 +90,13 @@ def parse_data(payload):
     records = []
     while pointer < len_left:
         # 读取记录类型
-        print("pointer:", pointer)
+        #print("pointer:", pointer)
         record_type = payload[pointer]
         record_type_str = _tls_type[record_type]
         # 读取记录长度
-        print("record_type:", record_type_str)
+        #print("record_type:", record_type_str)
         record_len = struct.unpack("!H", payload[pointer+3:pointer+5])[0]
-        print("record_len:", record_len)
+        #print("record_len:", record_len)
         # 读取记录类型
         record_type = payload[pointer]
         pointer += 5
@@ -95,18 +105,23 @@ def parse_data(payload):
         if record_type == 22:
             try:
                 s = record_content[0]
+                len_raw = struct.unpack('!H',record_content[2:4])[0]
+                if len_raw != record_len - 4:
+                    a = 0/0
                 handshake_type_str = _tls_handshake_type[s]
-            except:
-                raise ValueError("Unknown handshake type: %d" % s)
-            print("  handshake_type:", handshake_type_str)
+            except ZeroDivisionError:
+                handshake_type_str = "application_data"
+            except KeyError:
+                raise ValueError("[X] unknown message type!")
+            #print("  handshake_type:", handshake_type_str)
         if record_type == 23:
-            print("  application_data")
+            #print("  application_data")
             handshake_type_str = "application_data"
         if record_type == 20:
-            print("  change_cipher_spec")
+            #print("  change_cipher_spec")
             handshake_type_str = "change_cipher_spec"
         if record_type == 21:
-            print("  alert")
+            #print("  alert")
             handshake_type_str = "alert"
         records.append((record_type_str, record_content, handshake_type_str))
         pointer += record_len

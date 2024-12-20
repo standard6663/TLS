@@ -1,28 +1,25 @@
-#include <linux/bpf.h>
-#include <linux/if_ether.h>
-#include <linux/ip.h>
-#include <linux/tcp.h>
-#include <linux/in.h>
-#include <linux/pkt_cls.h>
-#include <bpf/bpf_helpers.h>
-#include <bpf/bpf_endian.h>
+#include <uapi/linux/bpf.h>
+#include <uapi/linux/if_ether.h>
+#include <uapi/linux/ip.h>
+#include <uapi/linux/tcp.h>
+#include <uapi/linux/in.h>
+#include <uapi/linux/pkt_cls.h>
+#include <bcc/proto.h>
 #include <linux/icmp.h>
 #include <linux/netfilter.h>
-#include <string.h>
 
-#define trace_printk(fmt, ...) do { \
-    char ____fmt[] = fmt; \
-    bpf_trace_printk(____fmt, sizeof(____fmt), ##__VA_ARGS__); \
-} while (0)
+struct key_t {
+    __be32 src_ip;
+    __be16 src_port;
+};
 
+struct value_t {
+    __be32 dst_ip;
+    __be16 dst_port;
+    __be16 nat_port;
+};
 
-
-struct {
-    __uint(type, BPF_MAP_TYPE_HASH);  // Map 类型：哈希表
-    __uint(key_size, sizeof(struct sockaddr_in));  // 键：目标 IP 和端口（sockaddr_in 结构）
-    __uint(value_size, sizeof(struct sockaddr_in));  // 值：源 IP 和端口（sockaddr_in 结构）
-    __uint(max_entries, 8096);  // 最大条目数
-} ip_map SEC(".maps");
+BPF_HASH(ip_map, struct key_t, struct value_t, 8096);
 
 static __always_inline int validate_packet(void *data, void *data_end, struct ethhdr **ethhdr, struct iphdr **iphdr
     ,struct tcphdr ** tcphdr) {
@@ -50,11 +47,11 @@ static __always_inline int validate_packet(void *data, void *data_end, struct et
         return 0;
 
     *iphdr = iph;
+    *tcphdr = tcph;
 
     return 1;
 }
 
-SEC("tc")
 int tc_modify_dst_ip(struct __sk_buff *skb)
 {
     void *data = (void *)(long)skb->data;
@@ -92,29 +89,19 @@ int tc_modify_dst_ip(struct __sk_buff *skb)
     if (!validate_packet(data, data_end, &eth, &iph,&tcph)) {
         return TC_ACT_OK;
     }
-
-
-    data = (void *)(long)skb->data;
-    data_end = (void *)(long)skb->data_end;
-    eth = data;
-    iph = data + sizeof(*eth);
-    tcph = data+sizeof(*eth)+sizeof(*iph);
-
-    if ((void *)iph + sizeof(*iph) > data_end)
-        return TC_ACT_SHOT;
     
-    // 修改源 IP 地址
+    //修改源 IP 地址
     
+    struct key_t key;
+    key.src_ip = iph->daddr;
+    key.src_port = tcph->source;
 
-    struct sockaddr_in target_addr;
-    target_addr.sin_addr.s_addr = iph->daddr;
-    target_addr.sin_port = tcph->dest;
+    struct value_t *value = ip_map.lookup(&key);
 
-    // 查找映射表
-    struct sockaddr_in *source_addr = bpf_map_lookup_elem(&ip_map, &target_addr);
-    if (source_addr){}
-
-    __u32 new_src_ip = bpf_htonl(0x08080807); // 8.8.8.8
+    if (!value) {
+        return TC_ACT_OK;
+    }
+    __u32 new_src_ip = value->dst_ip;
     __u32 old_src_ip = iph->saddr;
     iph->saddr = new_src_ip;
 
@@ -128,10 +115,10 @@ int tc_modify_dst_ip(struct __sk_buff *skb)
     }
     //修改源端口
     __u32 old_src_port=tcph->source;
-    __u32 new_src_port=bpf_htons(443);
+    __u32 new_src_port=value->dst_port;
     tcph->source = new_src_port;
 
-    // 重新计算 IP 校验和
+    //重新计算 IP 校验和
     bpf_l3_csum_replace(skb, offsetof(struct iphdr, check), old_src_ip, new_src_ip, 4);
     
     data = (void *)(long)skb->data;
@@ -200,10 +187,19 @@ int tc_modify_dst_ip(struct __sk_buff *skb)
 
         // TCP 校验和差异
         __u32 old_tcp_csum = tcph->check;
+
+        data = (void *)(long)skb->data;
+        data_end = (void *)(long)skb->data_end;
+        eth = data;
+        iph = data + sizeof(*eth);
+        tcph = data +sizeof(*eth)+sizeof(*iph);
+        if (!validate_packet(data, data_end, &eth, &iph,&tcph)) {
+            return TC_ACT_OK;
+        }
         __u32 new_tcp_csum = bpf_csum_diff(&old_src_port, 2, &new_src_port, 2, 0);
         
         // 更新 TCP 校验和
-        bpf_l4_csum_replace(skb, offsetof(struct iphdr, check), old_tcp_csum, new_tcp_csum + csum_diff, 0);
+        //bpf_l4_csum_replace(skb, offsetof(struct iphdr, check), old_tcp_csum, new_tcp_csum + csum_diff, 0);
 
         // 手动更新 TCP 校验和
         __u32 tcp_csum = 0;
@@ -218,6 +214,4 @@ int tc_modify_dst_ip(struct __sk_buff *skb)
 
     return TC_ACT_OK;  
 }
-
-char _license[] SEC("license") = "GPL";
 

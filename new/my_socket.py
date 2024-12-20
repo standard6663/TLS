@@ -70,34 +70,6 @@ def init_data_structure():
     return shared_dict, soc_dict, send2Host_queue, protocol_state_queue, send_AppData_Queue, recv_Appdata_queue, cmd_queue
 
 
-addr_table, soc_table, send2Host_queue, protocol_state_queue, send_AppData_Queue, recv_Appdata_queue,cmd_queue = init_data_structure()
-
-
-
-def my_send(ADDR, payload):
-    """
-    EXPORT
-    由透明代理状态机调用，用来向客户端发送握手数据或真实服务器回复
-    """
-    send2Host_queue.put((ADDR, payload))
-
-def _send():
-    """
-    <thread>
-    不断从队列中取出数据， 发送给对应的socket
-    task_done: 配对用于.join()， 表明队列中的任务已经完成,当全部完成解除阻塞
-    """
-    print("[*]send thread start")
-    while not send2Host_queue.empty():
-        ADDR, payload = send2Host_queue.get()
-        soc_table[ADDR][0].send(payload)
-
-def my_recv(ADDR):
-    """
-    EXPORT
-    """
-    return soc_table[ADDR][0].recv(1024)
-
 def play():
     while(1):
         time.sleep(100)
