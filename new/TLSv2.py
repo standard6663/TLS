@@ -52,7 +52,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         pack_type = bytes([type])+bytes([0x03, 0x03])
         if type == 20:
             return pack_type+bytes([0x00, 0x01, 0x01])
-        if type == 22:
+        elif type == 22:
             self.messagelist.append(ori)            #握手期间除了ccspec的所有消息
         msglen= len(ori)
         tot_len = struct.pack("!H", msglen)
@@ -93,7 +93,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         #一口气决定完所有密码相关的操作，如prf，块大小，。。
         
         #根据套件判断选择什么kx算法
-        if 'ECDHE' in s:
+        if 'ECDHE' in s:            #[DEBUG] 2024.12.24 存在问题
             self.kx_alg = 'ECDHE'
         elif 'DHE' in s:
             self.kx_alg = 'DHE'
@@ -461,6 +461,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
 
        #注意，这里需要完善！现在对其他密码套件支持不够，注意输入密文里面没有iv，两个加解密器自动生成。
         if self._dec_cipher.type == "aead":
+            print("[***] appdata sequence: ", self.SNI, self.dec_seq)
             ciphertext = ciphertext[self.cipher_header_len:]     #remove the eiv
             _add_data = (struct.pack("!Q", seq) +
                 pkcs_i2osp(layertype, 1) +
@@ -492,22 +493,22 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         try:
             self.tls_session = pkt.tls_session.mirror()
         except:
-            pkt.show()
-            raise BaseException("[X] no session found")
+            #pkt.show()
+            raise BaseException("[X] unsupported type of c-h")
             
         #提取SNI
         try:
             self.SNI = self._parse_tls_sni(pkt)
         except:
             print("[X] no SNI")
-            return 'ERROR'
+            return ('ERROR', 0)
 
         #提取密码套件
         try:
             self.ciphers = self._decider_quel_cipher(pkt.msg[0].ciphers)
         except ValueError:
             print("[X] not a ch")
-            return "ERROR"
+            return ("ERROR", 0)
 
         return self.send_server_hello()
 
@@ -581,7 +582,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
 
         self._send_hanshake_msg(pak1+pak2)
         self.state = SSL_HANDSHAKE_v2_STATES['SERVER_HELLO_DONE']
-        return "IN_HANDSHAKE"
+        return ("IN_HANDSHAKE", 0)
 
 
     def handle_client_key_exchange(self, pktlist):
@@ -636,7 +637,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
 
         self._send_hanshake_msg(pak1+pak2)
         self.state = SSL_HANDSHAKE_v2_STATES['HANDSHAKE_COMPLETED']
-        return "HANDSHAKE_SUCCESS"
+        return ("HANDSHAKE_SUCCESS",self.SNI)
 
     def session_established(self, lays):
         """
@@ -650,18 +651,18 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
             if _ == "application_data":
                 plain_msg = self._mk_decryption(payload, layertype=23)         #解密应用层数据，注意和握手层数据使用的layertype区分开
                 recs.append(plain_msg)
-        return recs
+        return (recs, 0)
 
     def handle_alert(self, pkt):
         # 处理alert
         print('[!]ALERT')
-        return "END"
+        return ("END",0)
 
     # 处理意外的消息    
-    def handle_unexpected_message(self):
+    def handle_unexpected_message(self,pkt):
         # 处理意外的消息
-        print('[X]unexpected message')
-        return "END"
+        print('[X]unexpected message',pkt, self.state)
+        return ("END",0)
 
     def _send_hanshake_msg(self, msg):
         """
@@ -674,7 +675,8 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         发送应用层数据
         """
         e_data = self._mk_encryption(data, layertype=23)
-        self.sendqueue.put((self.addr,e_data))
+        msg = self._mk_TLS_record(e_data, 23)
+        self.sendqueue.put((self.addr,msg))
 
     def handle_data(self, pkt):        #pkt是TLS层,type:class TLS
         """
@@ -698,6 +700,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
             # 处理alert
             return self.handle_alert(pkt)
         else:
+            print("[DEBUG***]:",states)
             return self.handle_unexpected_message(pkt)
 
 
