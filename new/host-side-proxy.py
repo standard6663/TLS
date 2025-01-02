@@ -1,5 +1,5 @@
 from multiprocessing import Process, Manager, Queue
-from threading import Thread
+from threading import Thread, Lock
 from queue import Queue as qu  #线程间队列
 from my_queue import run
 from my_socket import *
@@ -49,9 +49,14 @@ def my_recv(ADDR):
     """
     try:
         payload = soc_table[ADDR][0].recv(4096)
+    except KeyError:
+        return None
     except ConnectionResetError:
         print(f"[**] the socket{ADDR} is over")
         del addr_table[ADDR]        #释放字典项
+        soc_table[ADDR][0].close()
+        del soc_table[ADDR][1]
+        del soc_table[ADDR]
         return -1
     return payload
 
@@ -65,27 +70,77 @@ def my_send(q):
     
     while True:
         ADDR, payload = q.get()
-        soc_table[ADDR][0].send(payload)
+        try:
+            soc_table[ADDR][0].send(payload)
+        except KeyError:
+            pass
+        except BrokenPipeError:
+            soc_table[ADDR][0].close()
+            del soc_table[ADDR][1]
+            del soc_table[ADDR]
+            #向cmd_queue发送消息，指示该subproc终止
+            with lock:
+                if ADDR in cmd_queue_dict:
+                    cmd_queue_dict[ADDR].put("END" ,0)
 
 
 cmd_queue_dict = {}
-
+lock = Lock()
 """
 cmd_queue : (ADDR,_cmd) ADDR是两元组
 cmd_queue_dict ADDR -> c_qu ADDR是两元组
 c_qu用于各个端口对应的子进程收取主进程命令
 
 """
-def after_TLS(ADDR):
+
+used_ports = set()
+
+
+def find_nat_port():
+    """
+    尝试找到本机可用的最小端口，同时维护已使用端口表。
+    :return: 本机可用的最小端口。
+    """
+    global used_ports  # 使用全局变量来维护已分配端口
+
+    for local_port in range(1024, 65536):  # 遍历用户端口范围
+        # 检查端口是否已经在 used_ports 中
+        if local_port in used_ports:
+            # 如果端口在 used_ports 中，跳过
+            #print(f"端口 {local_port} 已在 used_ports 中，跳过。")
+            continue
+
+        try:
+            # 创建 socket
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                # 尝试绑定到本地指定端口
+                s.bind(("", local_port))
+                #print(f"本地端口 {local_port} 可用。")
+                used_ports.add(local_port)  # 将找到的端口添加到 used_ports
+                return local_port
+        except OSError:
+            # 如果绑定失败，尝试下一个端口
+            continue
+
+    print("未能找到可用的端口。")
+    return None
+
+
+def after_TLS(ADDR, sni):
     #查找NAT映射表
+    global cmd_queue_dict
     c_qu = Queue()      #子进程和主进程共享队列
-    cmd_queue_dict[ADDR] = c_qu
+    with lock:
+        cmd_queue_dict[ADDR] = c_qu
     #查addr_table拿真实远程地址
     print("[****] after tls starts", ADDR)
-    r_IP,r_port,port = addr_table[ADDR]
+    r_IP,r_port,n_port = addr_table[ADDR]
     _addr = (ADDR[0],ADDR[1],r_IP,r_port)       #变成四元组
-    #new_proxy_proc(_addr, port,c_qu, send_AppData_Queue, recv_Appdata_queue)
-    subproc = Process(target=new_proxy_proc, args=(_addr, port, c_qu, recv_Appdata_queue))
+    if n_port is None:
+        n_port = find_nat_port()
+        addr_table[ADDR] = (r_IP,r_port,n_port)
+
+    subproc = Process(target=new_proxy_proc, args=(_addr, sni, n_port, c_qu, recv_Appdata_queue))
     #启动子进程，并将子进程的cmd_queue和send_AppData_Queue, recv_Appdata_queue传给子进程
     subproc.start()
     cmd_queue.put((ADDR,"start",None))
@@ -95,9 +150,11 @@ def dispatch_commands():
     <thread>
     监听命令队列，并执行相应的操作
     """
+    print("[+]command dispatcher starts")
     while True:
         ADDR, cmd, _ = cmd_queue.get(block=True)
-        cmd_queue_dict[ADDR].put((cmd, _))    
+        with lock:
+            cmd_queue_dict[ADDR].put((cmd, _))    
 
 
 def real_host_proxy(ADDR):
@@ -109,33 +166,43 @@ def real_host_proxy(ADDR):
     print("[***]real-host-proxy starts")
     while True:
         payload = my_recv(ADDR)     #监听tcp 载荷
-        if payload == -1:
-            soc_table[ADDR][0].close()
-            del soc_table[ADDR][1]
-            del soc_table[ADDR]
-            #还有后续，处理客户端的连接断开后还要断开远程
-            break
-        #分析payload
-        ver = is_TLS(payload)
-        if ver != -1:
-            print("[##]in tls session",ver)
-            if soc_table[ADDR][1] is None:      # 不存在状态机
-                if ver == 2:
-                    smch = SSL_v2_HandshakeStateMachine(ADDR,send2Host_queue)    #绑定发送队列
+        if payload is not None and payload != -1:
+            ver = is_TLS(payload)       #分析payload，目前需要实现一些不满足要求的流量的放行
+            if ver != -1:
+                print("[##]in tls session",ver)
+                if soc_table[ADDR][1] is None:      # 不存在状态机
+                    if ver == 2:
+                        smch = SSL_v2_HandshakeStateMachine(ADDR,send2Host_queue)    #绑定发送队列
+                else:
+                    smch = soc_table[ADDR][1]
+                RET,_ = smch.handle_data(payload)     #修改parse_data, ret of handle，增加消息发送，增加证书管理
+                if RET == 'IN_HANDSHAKE':
+                    after_TLS(ADDR, _)     #打开代理模块,a more adventurous way
+                elif RET == 'HANDSHAKE_SUCCESS':
+                    pass
+                elif RET == 'END':
+                    pass         #发生错误或者alert或者连接断开，未知
+                else:
+                    for ret in RET:
+                        if ret:
+                            send_AppData_Queue.put((ADDR, ret))
+                soc_table[ADDR][1] = smch
             else:
-                smch = soc_table[ADDR][1]
-            RET = smch.handle_data(payload)     #修改parse_data, ret of handle，增加消息发送，增加证书管理
-            if RET == 'IN_HANDSHAKE':
                 pass
-            elif RET == 'HANDSHAKE_SUCCESS':
-                after_TLS(ADDR)     #打开代理模块
-            elif RET == 'END':
-                pass         #发生错误或者alert或者连接断开，未知
-            else:
-                for ret in RET:
-                    if ret:
-                        send_AppData_Queue.put((ADDR, ret))
-            soc_table[ADDR][1] = smch
+        else:           #socket终结
+            try:
+                soc_table[ADDR][0].close()
+                del soc_table[ADDR][1]
+                del soc_table[ADDR]
+                #向cmd_queue发送消息，指示该subproc终止
+                with lock:
+                    if ADDR in cmd_queue_dict:
+                        cmd_queue_dict[ADDR].put("END" ,0)
+                break
+            except KeyError:
+                pass
+        
+        
                      
 
 """
@@ -149,28 +216,39 @@ def listen(ADDR, socc, recv_Appdata_queue):
     """
     while True:
         recv = socc.recv(4096)
-        recv_Appdata_queue.put((ADDR,recv))
+        if recv != b'':
+            recv_Appdata_queue.put((ADDR,recv))
+        else:
+            pass #该进程该结束了
 
-def start(ADDR,port):
+def p_start(ADDR,sni,port):
     """
     ADDR是四元组
     """
     # 创建套接字
+    # 创建一个普通的 TCP socket
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    _,__,rIP,rPort = ADDR
+    print("[+] new proxy process:", rIP,rPort,sni)
+    # 创建一个客户端 SSL 上下文，禁用所有证书验证
+    s_context = ssl.create_default_context()
+    s_context.check_hostname = False
+    s_context.verify_mode = ssl.CERT_NONE
     client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    client_socket.bind(('192.168.0.112',port))
-    ssl_socket = ssl.wrap_socket(client_socket)  # 为套接字启用 HTTPS
-    #local_port = ssl_socket.getsockname()[1]  # 获取自动分配的本地端口
-    #不对！不是自动分配，而是根据NAT分配结果开进程
+    # 将 SSL 上下文绑定到 socket 上
+    ssl_sock = s_context.wrap_socket(client_socket)
     try:
-        # 与r_IP:Port建立连接
-        ssl_socket.connect((ADDR[2], ADDR[3]))
-    except:
+        # 连接到远程服务器
+        ssl_sock.connect((rIP, rPort))
+        print("[++] connection success: ",(rIP, rPort))
+    except Exception as e:
         # 连接失败，返回错误信息
+        print("[X]unable to connect", e)
         return None
-    return ssl_socket
+    return ssl_sock
 
 
-def new_proxy_proc(addr, port, cmd_queue, recv_Appdata_queue):
+def new_proxy_proc(addr, sni, port, cmd_queue, recv_Appdata_queue):
     """
     每个远程连接一个cmd_queue，为共享变量
     主循环从cmd_queue中获取命令，并执行相应的操作
@@ -178,19 +256,23 @@ def new_proxy_proc(addr, port, cmd_queue, recv_Appdata_queue):
     port: 映射的端口
     """
     soc_proc = None
-    while cmd_queue.empty() is False:
+    while True:
         cmd = cmd_queue.get()
         if cmd[0] == "start" and soc_proc is None:
-            soc_proc = start(addr,port)
+            soc_proc = p_start(addr,sni,port)
             if soc_proc is None:
-                raise Exception("连接失败")
+                break
             #创建子线程
             t = Thread(target=listen, args=(addr,soc_proc,recv_Appdata_queue))
             t.start()
         elif cmd[0] == "send":
-            soc_proc.send(cmd[1])
+            print("[+!] sending...")
+            soc_proc.sendall(cmd[1])
             # 处理发送AppData的命令
-            pass
+        elif cmd[0] == "END":
+            print("[+!] end of a connection...")
+            soc_proc.close()
+            break
         else:
             # 处理其他命令
             pass
@@ -200,9 +282,9 @@ def dispatch_forward():
     """
     <thread>
     """
-    while send_AppData_Queue.empty() is False:
+    while True:
         ADDR, appdata = send_AppData_Queue.get()
-        cmd_queue.put(("send", ADDR,appdata))
+        cmd_queue.put((ADDR,"send",appdata))
 
 #
 def dispatch_inside(recv_Appdata_Queue):
@@ -213,8 +295,13 @@ def dispatch_inside(recv_Appdata_Queue):
         ADDR, appdata = recv_Appdata_Queue.get()
         # 处理接收到的AppData
         _addr = (ADDR[0],ADDR[1])
-        smch = soc_table[_addr][1]
-        smch.send_data(appdata)
+        try:
+            smch = soc_table[_addr][1]
+            print("[+++]send back the return data to ", _addr)
+            smch.send_data(appdata)
+        except KeyError:
+            print("[X] key error")
+            pass
         soc_table[_addr][1] = smch
 
 
@@ -240,4 +327,7 @@ if __name__ == '__main__':
     queue_process.join()
     accept_thread.join()
     sendingthread.join()
+    dispatch_commands_thread.join()
+    dispatch_forward_thread.join()
+    dispatch_inside_thread.join()
     sock.close()
