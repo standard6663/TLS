@@ -6,6 +6,14 @@ from multiprocessing import context
 from multiprocessing import Process, Manager
 from multiprocessing.queues import Queue as Qu
 from my_queue import run
+import os
+from datetime import datetime, timedelta
+from multiprocessing import Manager, context
+
+# 确保Log文件夹存在
+if not os.path.exists('log'):
+    os.makedirs('log')
+
 
 sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 sock.bind(('192.168.4.1', 443))
@@ -21,13 +29,34 @@ class ProxyQueue1(qu):
     """
     def show(self, elem):
         addr, plein = elem
-        print(f"[proxy:]内网客户机 {addr[0]}: {addr[1]}")
-        #print(f"    请求远端服务器 {addr[2]}: {addr[3]}")
-        print(f"    明文为：{plein}")
+        if len(plein) >= 2:
+            log_message = f"[proxy:]内网客户机 {addr[0]}:{addr[1]}\n    明文为：{plein}\n"
+            #print("log_message"+log_message)
+            self.log_to_file('out', log_message)
     
     def put(self, elem):
         super().put(elem)
         self.show(elem)
+    
+    def log_to_file(self, prefix, message):
+        # 创建带有当前月份、日期和时间的文件名
+        filename = datetime.now().strftime('%m-%d-%H-%M-%S') + f'_{prefix}.log'
+        with open(os.path.join('log', filename), 'a') as f:
+            f.write(message)
+        self.cleanup_logs()
+
+    def cleanup_logs(self):
+        # 获取日志目录中所有文件
+        now = datetime.now()
+        cutoff_time = now - timedelta(days=7)  # 超过 7 天的时间点
+
+        for filename in os.listdir('log'):
+            file_path = os.path.join('log', filename)
+            if os.path.isfile(file_path):
+                file_time = datetime.fromtimestamp(os.path.getmtime(file_path))
+                if file_time < cutoff_time:
+                    os.remove(file_path)
+    
 
 class ProxyQueue2(Qu):
     """
@@ -41,13 +70,33 @@ class ProxyQueue2(Qu):
 
     def show(self, elem):
         addr, plein = elem
-        print(f"[proxy:]远端服务器 {addr[2]}: {addr[3]}]")
-        print(f"    回复内网客户机 {addr[0]}: {addr[1]}]")
-        print(f"    明文为：{plein}")
+        if len(plein) >= 2:
+            log_message = f"[[proxy:]]远端服务器 {addr[2]}:{addr[3]}\n    回复内网客户机 {addr[0]}:{addr[1]}\n    明文为：{plein}\n"
+            #print(log_message)
+            self.log_to_file('in', log_message)
     
     def put(self, elem, block=True, timeout=None):
         super().put(elem,block,timeout)
         self.show(elem)
+
+    def log_to_file(self, prefix, message):
+        # 创建带有当前月份、日期和时间的文件名
+        filename = datetime.now().strftime('%m-%d-%H-%M-%S') + f'_{prefix}.log'
+        with open(os.path.join('log', filename), 'a') as f:
+            f.write(message)
+        self.cleanup_logs()
+
+    def cleanup_logs(self):
+        # 获取日志目录中所有文件
+        now = datetime.now()
+        cutoff_time = now - timedelta(days=7)  # 超过 7 天的时间点
+
+        for filename in os.listdir('log'):
+            file_path = os.path.join('log', filename)
+            if os.path.isfile(file_path):
+                file_time = datetime.fromtimestamp(os.path.getmtime(file_path))
+                if file_time < cutoff_time:
+                    os.remove(file_path)
 
 
 def init_data_structure():
@@ -94,6 +143,4 @@ def show2():
     """
 
 if __name__ == '__main__':
-    pass    
-
-
+    pass 

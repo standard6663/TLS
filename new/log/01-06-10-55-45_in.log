@@ -1,0 +1,3 @@
+[[proxy:]]远端服务器 52.231.186.36:443
+    回复内网客户机 192.168.4.10:57465
+    明文为：b'HTTP/1.1 302 Found\r\nCache-Control: no-cache, must-revalidate\r\nPragma: no-cache\r\nContent-Length: 0\r\nExpires: Fri, 01 Jan 1990 00:00:00 GMT\r\nLocation: https://oneclient.sfx.ms/PreSignInSettings/Prod/2025-01-02-19-00-21/PreSignInSettingsConfig.json?OneDriveUpdate=ae751800b9e2aacae8f08e77998b\r\nServer: Microsoft-IIS/10.0\r\nAccess-Control-Allow-Origin: *\r\nSet-Cookie: MUID=03CCB6718ABA6318133CA31D8EBA6726; domain=.live.com; expires=Sat, 31-Jan-2026 02:55:45 GMT; path=/; SameSite=None; Secure; Priority=High;\r\nSet-Cookie: MR=0; domain=g.live.com; expires=Mon, 13-Jan-2025 02:55:45 GMT; path=/; SameSite=None; Secure;\r\nDate: Mon, 06 Jan 2025 02:55:45 GMT\r\n\r\n'

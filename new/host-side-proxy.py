@@ -58,7 +58,10 @@ def my_recv(ADDR):
         del soc_table[ADDR][1]
         del soc_table[ADDR]
         return -1
-    return payload
+    if payload != b'':
+        return payload          #[DEBUG] 2024.1.5
+    else:
+        return -1
 
 def my_send(q):
     """

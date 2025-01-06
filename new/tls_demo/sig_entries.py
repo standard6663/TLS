@@ -1,0 +1,20 @@
+_tls_hash_sig = {
+    "none+anon": 0x0000, "none+rsa": 0x0001,
+    "none+dsa": 0x0002, "none+ecdsa": 0x0003,
+    "md5+anon": 0x0100, "md5+rsa": 0x0101,
+    "md5+dsa": 0x0102, "md5+ecdsa": 0x0103,
+    "sha1+anon": 0x0200, "sha1+rsa": 0x0201,
+    "sha1+dsa": 0x0202, "sha1+ecdsa": 0x0203,
+    "sha224+anon": 0x0300, "sha224+rsa": 0x0301,
+    "sha224+dsa": 0x0302, "sha224+ecdsa": 0x0303,
+    "sha256+anon": 0x0400, "sha256+rsa": 0x0401,
+    "sha256+dsa": 0x0402, "sha256+ecdsa": 0x0403,
+    "sha384+anon": 0x0500, "sha384+rsa": 0x0501,
+    "sha384+dsa": 0x0502, "sha384+ecdsa": 0x0503,
+    "sha512+anon": 0x0600, "sha512+rsa": 0x0601,
+    "sha512+dsa": 0x0602, "sha512+ecdsa": 0x0603,
+    "sha256+rsaepss": 0x0804, "sha384+rsaepss": 0x0805,
+    "sha512+rsaepss": 0x0806, "ed25519": 0x0807,
+    "ed448": 0x0808, "sha256+rsapss": 0x0809,
+    "sha384+rsapss": 0x080a, "sha512+rsapss": 0x080b
+}
