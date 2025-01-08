@@ -462,11 +462,36 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
        #注意，这里需要完善！现在对其他密码套件支持不够，注意输入密文里面没有iv，两个加解密器自动生成。
         if self._dec_cipher.type == "aead":
             print("[***] appdata sequence: ", self.SNI, self.dec_seq)
+            eiv = ciphertext[0:self.cipher_header_len]
             ciphertext = ciphertext[self.cipher_header_len:]     #remove the eiv
-            _add_data = (struct.pack("!Q", seq) +
-                pkcs_i2osp(layertype, 1) +
-                pkcs_i2osp(0x0303, 2))
-            dec = self._dec_cipher.auth_my_decrypt(_add_data, ciphertext)
+            Flag = True
+            while Flag:         #this is a module to guess the right sequence
+                _add_data = (struct.pack("!Q", seq) +
+                    pkcs_i2osp(layertype, 1) +
+                    pkcs_i2osp(0x0303, 2))
+                try:
+                    dec = self._dec_cipher.auth_my_decrypt(_add_data, ciphertext)
+                    #self._dec_cipher.decrease_eiv()     #[DEBUG 2025.1.6]唔，这次不算
+                    Flag = False
+                except:
+                    init_seq = pkcs_os2ip(self._oppo_nonce_explicit_init)
+                    eiv_seq = pkcs_os2ip(eiv)
+                    _seq = eiv_seq - init_seq
+                    if _seq != seq:
+                        #fix the seq with the eiv
+                        seq = _seq
+                        self.dec_seq = seq
+                    elif _seq == 0:
+                        #broken eiv
+                        seq = 1
+                        self.dec_seq = seq
+                    else:
+                        print("[X]from tls AeadERROR: i have no idea why:>", init_seq, eiv_seq, _seq, seq)
+                        eiv = self._dec_cipher.lookinto()
+                        print("[DEBUG]", eiv, eiv_seq)
+                        Flag = False
+                        dec = None
+                
         elif self._dec_cipher.type == "stream":
             pass
         elif self._dec_cipher.type == "block":
@@ -650,7 +675,10 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
             _, payload, __ = p
             if _ == "application_data":
                 plain_msg = self._mk_decryption(payload, layertype=23)         #解密应用层数据，注意和握手层数据使用的layertype区分开
-                recs.append(plain_msg)
+                if plain_msg == None:
+                    print("[X]unsolved decryption! so why?", self.SNI, payload)
+                else:
+                    recs.append(plain_msg)
         return (recs, 0)
 
     def handle_alert(self, pkt):
