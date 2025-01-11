@@ -1,0 +1,6 @@
+[proxy:]内网客户机 192.168.4.10:59517
+    明文为：b'GET /1rewlive5skydrive/OneDriveProductionV2?OneDriveUpdate=669e901d104e8adfae7147581b6e HTTP/1.1\r\nConnection: Keep-Alive\r\nAccept: */*\r\nAccept-Encoding: identity\r\nIf-Unmodified-Since: Tue, 07 Jan 2025 23:05:57 GMT\r\nUser-Agent: Microsoft BITS/7.8\r\nHost: g.live.com\r\nCookie: MR=0; MUID=18DBC5227D0B696108A1D04C790B6D20\r\n\r\n'
+[proxy:]内网客户机 192.168.4.10:59523
+    明文为：b'GET /Win/Prod/b2b60224067c02436b3f71f73c74a5f6643eb236.xml?OneDriveUpdate=669e901d104e8adfae7147581b6e HTTP/1.1\r\nConnection: Keep-Alive\r\nAccept: */*\r\nAccept-Encoding: identity\r\nIf-Unmodified-Since: Tue, 07 Jan 2025 23:05:57 GMT\r\nUser-Agent: Microsoft BITS/7.8\r\nHost: oneclient.sfx.ms\r\n\r\n'
+[proxy:]内网客户机 192.168.4.10:59524
+    明文为：b'POST /ClientWebService/client.asmx HTTP/1.1\r\nCache-Control: no-cache\r\nConnection: Keep-Alive\r\nPragma: no-cache\r\nContent-Type: application/soap+xml; charset=utf-8\r\nAccept-Encoding: xpress\r\nUser-Agent: Windows-Update-Agent/1213.2310.20012.0 Client-Protocol/2.80\r\nMS-CV: EmGa8b7eKUu/ioab.1.1.0.2.1\r\nContent-Length: 13121\r\nHost: fe3cr.delivery.mp.microsoft.com\r\n\r\n'

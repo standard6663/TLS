@@ -1,0 +1,2 @@
+[proxy:]内网客户机 192.168.4.10:59669
+    明文为：b'GET /platform_oss/7E150D1B87B14A75B8C34EC688608396.jpg HTTP/1.1\r\nHost: ossimg.hitv.com\r\nContent-Length: 0\r\nConnection: Keep-Alive\r\nAccept-Encoding: gzip, deflate\r\nAccept-Language: zh-CN,en,*\r\nUser-Agent: Mozilla/5.0\r\n\r\n'

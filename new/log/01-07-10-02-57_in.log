@@ -1,0 +1,6 @@
+[[proxy:]]远端服务器 103.235.46.96:443
+    回复内网客户机 192.168.4.10:51801
+    明文为：b'HTTP/1.1 200 OK\r\nContent-Length: 413\r\nContent-Type: text/plain; charset=UTF-8\r\nDate: Tue, 07 Jan 2025 02:02:57 GMT\r\n\r\njQuery110200687819163505694_1736214438428({"q":"11123","p":false,"g":[{"type":"sug","sa":"s_1_bb2","q":"11123\xe6\x98\xaf\xe4\xbb\x80\xe4\xb9\x88\xe5\x8f\xb7\xe7\xa0\x81"},{"type":"sug","sa":"s_2_bb2","q":"1112332345\xe6\x98\xaf\xe4\xbb\x80\xe4\xb9\x88\xe5\x84\xbf\xe6\xad\x8c"},{"type":"sug","sa":"s_3_bb2","q":"1112332345\xe6\x98\xaf\xe4\xbb\x80\xe4\xb9\x88\xe6\xad\x8c\xe7\x9a\x84\xe7\xae\x80\xe8\xb0\xb1"},{"type":"sug","sa":"s_4_bb2","q":"\xe4\xba\xa4\xe7\xae\xa111123"},{"type":"sug","sa":"s_5_bb2","q":"\xe8\xba\xab\xe4\xbb\xbd\xe8\xaf\x81411123"}],"slid":"158636700733606","queryid":"0x9e90477c3210a6"})'
+[[proxy:]]远端服务器 103.235.46.96:443
+    回复内网客户机 192.168.4.10:51802
+    明文为：b'HTTP/1.1 200 OK\r\nCache-Control: private, no-cache, no-store, proxy-revalidate, no-transform\r\nContent-Encoding: gzip\r\nContent-Length: 54\r\nContent-Type: text/plain\r\nPragma: no-cache\r\nServer: bfe\r\nDate: Tue, 07 Jan 2025 02:02:57 GMT\r\n\r\n\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\xffrJ\xccL)\xf5())(\xd6KN\xcc\xc9IJL\xce.\xd6\xa8V*V\xb22\xa8\xd5\xe4\x02\x04\x00\x00\xff\xff\x02\xfa\xa3l\x1e\x00\x00\x00'

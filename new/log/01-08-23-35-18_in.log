@@ -1,0 +1,15 @@
+[[proxy:]]远端服务器 182.61.200.239:443
+    回复内网客户机 192.168.4.10:60914
+    明文为：b'HTTP/1.1 200 OK\r\nAccess-Control-Allow-Credentials: true\r\nAccess-Control-Allow-Headers: Content-Type\r\nAccess-Control-Allow-Methods: POST, GET\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: 43\r\nContent-Type: application/json; charset=utf-8\r\nDate: Wed, 08 Jan 2025 15:35:18 GMT\r\nX-Bfe-Svbbrers: MjIyLjIwLjE5My4zNw==,1.0\r\n\r\n'
+[[proxy:]]远端服务器 182.61.200.239:443
+    回复内网客户机 192.168.4.10:60914
+    明文为：b'{"error":"0","logid":"9950783882428487092"}'
+[[proxy:]]远端服务器 182.61.62.36:443
+    回复内网客户机 192.168.4.10:60917
+    明文为：b'HTTP/1.1 200 OK\r\nContent-Length: 13\r\nContent-Type: application/json; charset=utf-8\r\nDate: Wed, 08 Jan 2025 15:35:18 GMT\r\n\r\n'
+[[proxy:]]远端服务器 182.61.62.36:443
+    回复内网客户机 192.168.4.10:60917
+    明文为：b'{"error":"0"}'
+[[proxy:]]远端服务器 222.199.191.48:443
+    回复内网客户机 192.168.4.10:60919
+    明文为：b'HTTP/1.1 304 Not Modified\r\nServer: JSP3/2.0.14\r\nDate: Wed, 08 Jan 2025 15:35:18 GMT\r\nContent-Type: image/png\r\nConnection: keep-alive\r\nExpires: Thu, 09 Jan 2025 06:26:42 GMT\r\nLast-Modified: Fri, 13 Aug 2021 07:54:44 GMT\r\nETag: "209f4bfa64c650b19e4f549359b2534f"\r\nAge: 205716\r\nAccept-Ranges: bytes\r\nContent-MD5: IJ9L+mTGULGeT1STWbJTTw==\r\nx-bce-content-crc32: 2500454896\r\nx-bce-debug-id: pvswnTIXVWszOxOU8GMR2JACxgg2wQsqeEQypwCqHvJZzLcvsuENmq6zJOsrJpDc93dgmEqqYY7zr6OCeH5O3Q==\r\nx-bce-request-id: 4e3865c2-dc77-468c-9e03-28249edf3ab7\r\nx-bce-storage-class: STANDARD\r\nOhc-Cache-HIT: bjce50 [2], bj2bgpcache143 [2], qdix209 [4]\r\nOhc-Response-Time: 1 0 0 0 0 0\r\nOhc-Global-Saved-Time: Mon, 06 Jan 2025 06:26:42 GMT\r\n\r\n'

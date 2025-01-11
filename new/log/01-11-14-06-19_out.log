@@ -1,0 +1,2 @@
+[proxy:]内网客户机 192.168.4.10:59680
+    明文为：b'CNT 1 CON 215\r\nContext: 7371\r\nLast-Msg-Id: 0\r\n\r\n<connect><ver>1</ver><agent><os>Windows</os><osVer>10.0.0.0.22631</osVer><proc>x86</proc><lcid>zh-CN</lcid><geoId>45</geoId><aoac>0</aoac><deviceType>1</deviceType></agent></connect>'

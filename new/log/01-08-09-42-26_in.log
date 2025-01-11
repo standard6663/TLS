@@ -1,0 +1,3 @@
+[[proxy:]]远端服务器 4.155.164.36:443
+    回复内网客户机 192.168.4.10:59542
+    明文为：b'HTTP/1.1 200 OK\r\nContent-Length: 298\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Type: application/json; charset=utf-8\r\nDate: Wed, 08 Jan 2025 01:42:25 GMT\r\nMS-CorrelationId: f0f479e5-a7cc-4e38-ae93-7406262d2b01\r\nMS-RequestId: c6a32740-55db-414f-abd0-1da858f9f7c0\r\nMS-CV: {F0F479E5-A7CC-4E38-AE93-7406262D2B01}.0\r\n\r\n[{"ContentId":{"Namespace":"Default","Name":"msedgewebview-stable-win-x64","Version":"131.0.2903.112"}},{"ContentId":{"Namespace":"Default","Name":"msedgeupdate-stable-win-x86","Version":"1.3.195.43"}},{"ContentId":{"Namespace":"Default","Name":"msedge-stable-win-x64","Version":"131.0.2903.112"}}]'

@@ -1,0 +1,3 @@
+[[proxy:]]远端服务器 34.107.243.93:443
+    回复内网客户机 192.168.4.10:55053
+    明文为：b'HTTP/1.1 101 Switching Protocols\r\nsec-websocket-accept: L3ZAGN6hc3LU+MJSnCaz7oUUzuA=\r\ndate: Thu, 09 Jan 2025 08:39:31 GMT\r\nVia: 1.1 google\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nAlt-Svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000\r\n\r\n'

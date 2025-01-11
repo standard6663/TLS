@@ -1,0 +1,12 @@
+[[proxy:]]远端服务器 104.208.16.95:443
+    回复内网客户机 192.168.4.10:51457
+    明文为：b'HTTP/1.1 100 Continue\r\n\r\n'
+[[proxy:]]远端服务器 104.208.16.95:443
+    回复内网客户机 192.168.4.10:51457
+    明文为：b'HTTP/1.1 200 OK\r\nContent-Length: 9\r\nContent-Type: application/json\r\nServer: Microsoft-HTTPAPI/2.0\r\nStrict-Transport-Security: max-age=31536000\r\ntime-delta-millis: 1551\r\nAccess-Control-Allow-Headers: time-delta-millis\r\nAccess-Control-Allow-Methods: POST\r\nAccess-Control-Allow-Credentials: true\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Expose-Headers: time-delta-millis\r\nDate: Tue, 07 Jan 2025 01:57:27 GMT\r\n\r\n{"acc":3}'
+[[proxy:]]远端服务器 20.210.166.59:443
+    回复内网客户机 192.168.4.10:51591
+    明文为：b'HTTP/1.1 200 OK\r\nDate: Tue, 07 Jan 2025 01:57:27 GMT\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: 961\r\nConnection: keep-alive\r\nServer: Kestrel\r\nCache-Control: max-age=0, private\r\nRequest-Context: appId=cid-v1:17267ca4-1148-488a-a10e-be14ee0592ab\r\n\r\n{"actions":[{"$type":"cache","key":{"uri":"support.microsoft.com/microsoft-edge","inheritance":"path"},"maxAge":100800000000,"serverContext":"1;c5faad59-a2e3-31f2-b86e-aaf958e12824;PHSH:005;7E-05","responseCategory":"Allowed","result":{"$type":"allow"}}],"serverContext":"1;c5faad59-a2e3-31f2-b86e-aaf958e12824;PHSH:005;7E-05","result":{"$type":"allow","responseCategory":"Allowed","serverContext":"1;c5faad59-a2e3-31f2-b86e-aaf958e12824;PHSH:005;7E-05","feedbackUrl":"https://feedback.smartscreen.microsoft.com/feedback.aspx?v=6&t=12553&result=none&type=top&ur=PHSH%3A005&osVer=10.0.22631.2861.ni_release&ieVer=9.11.22621.0&prodGuid=41a438bc-1249-43d3-a26d-69cd62c08317&locale=zh-CN&fv=281483724587008&dv=638004170464094982&url=aHR0cHM6Ly9zdXBwb3J0Lm1pY3Jvc29mdC5jb20vbWljcm9zb2Z0LWVkZ2Uvc2VjdXJlbHktYnJvd3NlLXRoZS13ZWItaW4tbWljcm9zb2Z0LWVkZ2UtYzdiZWI0N2EtZGU5ZS00YWVjLTgzOWQtMjgyMjRhMTNhNWQy&hostIp=13.107.246.73&corrId=fbbb105d-96bf-40b7-a8eb-80d2cf695a4f"}}'
+[[proxy:]]远端服务器 104.208.16.95:443
+    回复内网客户机 192.168.4.10:51457
+    明文为：b'HTTP/1.1 100 Continue\r\n\r\n'

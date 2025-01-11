@@ -1,0 +1,15 @@
+[[proxy:]]远端服务器 34.149.100.209:443
+    回复内网客户机 192.168.4.10:57217
+    明文为：b'HTTP/1.1 200 OK\r\nServer: nginx\r\nContent-Length: 263\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Expose-Headers: Retry-After, Content-Type, Content-Length, Backoff, Alert\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src \'none\'; frame-ancestors \'none\'; base-uri \'none\';\r\nStrict-Transport-Security: max-age=31536000\r\nVia: 1.1 google\r\nDate: Thu, 09 Jan 2025 09:22:14 GMT\r\nAge: 2656\r\nLast-Modified: Thu, 09 Jan 2025 08:57:09 GMT\r\nContent-Type: application/json\r\nCache-Control: public,max-age=3600\r\nAlt-Svc: clear\r\n\r\n{"metadata":{"bucket":"monitor"},"timestamp":1736413029467,"changes":[{"id":"800de7cf-140e-6617-2685-c0490d8d29cb","last_modified":1720457798358,"bucket":"main","collection":"bounce-tracking-protection-exceptions","host":"firefox.settings.services.mozilla.com"}]}'
+[[proxy:]]远端服务器 103.211.221.214:443
+    回复内网客户机 192.168.4.10:57175
+    明文为：b'HTTP/1.1 200 OK\r\nContent-Length: 40\r\nContent-Type: application/javascript\r\nDate: Thu, 09 Jan 2025 10:06:30 GMT\r\nServer: gcs\r\nStrict-Transport-Security: max-age=31536000\r\n\r\n'
+[[proxy:]]远端服务器 103.211.221.214:443
+    回复内网客户机 192.168.4.10:57175
+    明文为：b'tangram_guid_1736417150789({"errno":1})\n'
+[[proxy:]]远端服务器 34.149.100.209:443
+    回复内网客户机 192.168.4.10:57217
+    明文为：b'HTTP/1.1 200 OK\r\nServer: nginx\r\nContent-Length: 918\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Expose-Headers: Alert, Content-Type, Backoff, Retry-After, Content-Length\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src \'none\'; frame-ancestors \'none\'; base-uri \'none\';\r\nStrict-Transport-Security: max-age=31536000\r\nVia: 1.1 google\r\nDate: Thu, 09 Jan 2025 09:07:37 GMT\r\nAge: 3533\r\nLast-Modified: Sat, 04 Jan 2025 00:00:11 GMT\r\nContent-Type: application/json\r\nCache-Control: public,max-age=3600\r\nAlt-Svc: clear\r\n\r\n{"metadata":{"schema":{"type":"object","required":["siteHost"],"properties":{"siteHost":{"type":"string","title":"Site Host","description":"Host of the site to exempt from BTP."}}},"signature":{"ref":"2hzzzvijqlrjj2pfbofaf8428u","x5u":"https://content-signature-2.cdn.mozilla.net/chains/remote-settings.content-signature.mozilla.org-2025-02-06-16-56-05.chain","mode":"p384ecdsa","type":"contentsignaturepki","signature":"fRNkfdv5o5JPkrK513RVE6I_Xol-OLa2ik1y-6Gx-DKXbcqZOZ_TG1dPLib6g3FSsuV1eu3WumuzmWWjcrTwLjNITskC8zP7l0dqurkydyilzM4R2AP0uHk1iwM_XagE","signer_id":"remote-settings","public_key":"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEab4HfqYGRLW+vLUA04yhD8uWRVmYHCn5z4GB7C8/kvuEoHWbZ8+45/vA0hLLxc5DM8aRVePNeYEvDacgvziRdc1UKX8WM8rKyOa8KlX+I0qtqPDm7Ejf+wgKT9x5R+4Q"},"displayFields":["siteHost"],"id":"bounce-tracking-protection-exceptions","last_mod'
+[[proxy:]]远端服务器 34.149.100.209:443
+    回复内网客户机 192.168.4.10:57217
+    明文为：b'ified":1735948811017,"bucket":"main"},"timestamp":1720457798358,"changes":[]}'

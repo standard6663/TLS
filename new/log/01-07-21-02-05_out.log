@@ -1,0 +1,2 @@
+[proxy:]内网客户机 192.168.4.10:55426
+    明文为：b'GET /staticsb/statics/latest/fixed/CloudConfigs/WindowsDashboard/ClientApp/wdgts_conf.json HTTP/1.1\r\nAccept-Encoding: gzip, deflate\r\nHost: assets.msn.cn\r\nIf-Modified-Since: Mon, 06 Jan 2025 18:02:57 GMT\r\nIf-None-Match: 0x8DD2E7C59AE1385\r\nConnection: Keep-Alive\r\nCookie: MUIDB=1C10989908EF699E3E4D8DF509EE68C0\r\n\r\n'

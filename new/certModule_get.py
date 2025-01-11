@@ -39,4 +39,4 @@ def get_certificate(SNI, output_path):
 if __name__ == "__main__":
     sni = sys.argv[1]
     path = sys.argv[2]
-    get_certificate(sni, path)
+    res = get_certificate(sni, path)

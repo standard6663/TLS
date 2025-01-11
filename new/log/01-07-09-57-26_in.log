@@ -1,0 +1,3 @@
+[[proxy:]]远端服务器 104.91.78.174:443
+    回复内网客户机 192.168.4.10:51589
+    明文为：b'HTTP/1.1 302 Moved Temporarily\r\nContent-Length: 0\r\nServer: Kestrel\r\nLocation: https://support.microsoft.com/microsoft-edge/securely-browse-the-web-in-microsoft-edge-c7beb47a-de9e-4aec-839d-28224a13a5d2\r\nRequest-Context: appId=cid-v1:b47e5e27-bf85-45ba-a97c-0377ce0e5779\r\nX-Response-Cache-Status: True\r\nExpires: Tue, 07 Jan 2025 01:57:26 GMT\r\nCache-Control: max-age=0, no-cache, no-store\r\nPragma: no-cache\r\nDate: Tue, 07 Jan 2025 01:57:26 GMT\r\nConnection: keep-alive\r\nStrict-Transport-Security: max-age=31536000 ; includeSubDomains\r\n\r\n'

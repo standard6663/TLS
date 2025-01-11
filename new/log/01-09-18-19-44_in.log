@@ -1,0 +1,6 @@
+[[proxy:]]远端服务器 34.107.243.93:443
+    回复内网客户机 192.168.4.10:57872
+    明文为：b'HTTP/1.1 101 Switching Protocols\r\nsec-websocket-accept: S0T3miU9ce1GzP60kkdHfSUxYgg=\r\ndate: Thu, 09 Jan 2025 10:19:43 GMT\r\nVia: 1.1 google\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nAlt-Svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000\r\n\r\n'
+[[proxy:]]远端服务器 34.107.243.93:443
+    回复内网客户机 192.168.4.10:57872
+    明文为：b'\x81~\x00\xa6{"messageType":"hello","uaid":"5c38bd68ebd34778ac15574340277a51","status":200,"use_webpush":true,"broadcasts":{"remote-settings/monitor_changes":"\\"1736413029467\\""}}'

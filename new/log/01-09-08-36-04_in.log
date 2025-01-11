@@ -1,0 +1,3 @@
+[[proxy:]]远端服务器 20.198.162.76:443
+    回复内网客户机 192.168.4.10:62795
+    明文为：b'ATH 2 CON 58\r\nContext: 8ac05b61b9bd6e7a\r\nMS-CV: fIHG0b+WBkuiyR1K.2.0\r\n\r\n'

@@ -1,0 +1,2 @@
+[proxy:]内网客户机 192.168.4.10:59523
+    明文为：b'HEAD /Win/Prod/b2b60224067c02436b3f71f73c74a5f6643eb236.xml?OneDriveUpdate=669e901d104e8adfae7147581b6e HTTP/1.1\r\nConnection: Keep-Alive\r\nAccept: */*\r\nAccept-Encoding: identity\r\nUser-Agent: Microsoft BITS/7.8\r\nHost: oneclient.sfx.ms\r\n\r\n'

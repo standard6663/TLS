@@ -13,8 +13,9 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         self.certs = []     #should be implemented
         self.ciphers = 0    
         self.ciphersuite = None     #will be a class
-        self.inqueuebuf = [()]*3 #是一个存储客户端消息的哈希表。0，ckx；1，ccspec；2，finished；3，appdata；
+        self.inqueuebuf = [()]*3 #是一个存储客户端消息的结构。0，ckx；1，ccspec；2，finished；3，appdata；
                                 #服务端需要在012全满的情况下才开始处理，否则判定为失序。
+                                #当完成握手后，这个结构将用于处理fragment
         self.ext=[]
 
         self._prf = None         #PRF 函数类
@@ -35,7 +36,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         self.messagelist = []   #储存整个会话的所有消息，用于计算vdata
         self.enc_seq = 0       #记录加密序列号
         self.dec_seq = 0       #记录解密序列号
-
+        self.fragment_len = None
 
     def _mk_TLS_record(self, msg,type=22):
         """
@@ -69,7 +70,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
     def _decider_cipher_fromname(self, s):
         """选择套件的逻辑
         """
-        if 'ECDHE' in s and 'RSA' in s and 'GCM' in s and 'SHA384' in s:
+        if 'ECDHE' in s and 'RSA' in s and 'GCM' in s:
             if hasattr(suites, s):
                 cls = getattr(suites, s)        #get the class of the cipher
                 self.ciphersuite = cls()
@@ -465,7 +466,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
             eiv = ciphertext[0:self.cipher_header_len]
             ciphertext = ciphertext[self.cipher_header_len:]     #remove the eiv
             Flag = True
-            while Flag:         #this is a module to guess the right sequence
+            while Flag:         #this used to be a module to guess the right sequence
                 _add_data = (struct.pack("!Q", seq) +
                     pkcs_i2osp(layertype, 1) +
                     pkcs_i2osp(0x0303, 2))
@@ -477,20 +478,11 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
                     init_seq = pkcs_os2ip(self._oppo_nonce_explicit_init)
                     eiv_seq = pkcs_os2ip(eiv)
                     _seq = eiv_seq - init_seq
-                    if _seq != seq:
-                        #fix the seq with the eiv
-                        seq = _seq
-                        self.dec_seq = seq
-                    elif _seq == 0:
-                        #broken eiv
-                        seq = 1
-                        self.dec_seq = seq
-                    else:
-                        print("[X]from tls AeadERROR: i have no idea why:>", init_seq, eiv_seq, _seq, seq)
-                        eiv = self._dec_cipher.lookinto()
-                        print("[DEBUG]", eiv, eiv_seq)
-                        Flag = False
-                        dec = None
+                    print("[X]from tls AeadERROR: i have no idea why:>", init_seq, eiv_seq, _seq, seq)
+                    eiv = self._dec_cipher.lookinto()
+                    print("[DEBUG]", eiv, eiv_seq)
+                    Flag = False
+                    dec = None
                 
         elif self._dec_cipher.type == "stream":
             pass
@@ -573,6 +565,8 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         #path_crt = "/home/unumtu/Desktop/TLS/new/certs/original_cert.crt"
         if not os.path.exists(path_crt):
             path_crt = CertModule(self.SNI)
+        if path_crt is None:
+            return ("END",0)
         with open(path_crt, "rb") as cert_file:
             cert_data = cert_file.read()
         cert1_len=len(cert_data)
@@ -581,8 +575,6 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         self.tls_session.server_certs = [(cert1_len, cert1)]
         server_cert = TLSCertificate(certs=self.tls_session.server_certs) # certslen=cert1_len+3,msglen=cert1_len+6
         cert2=self._mk_TLS_record(raw(server_cert))             #pak3:certificate
-        #[DEBUG]
-        #cert2=b"\x16\x03\x03\x04\x00\x0b\x00\x03\xfc"+1020 * b'A'
         self._send_hanshake_msg(cert2)
 
         self.state = SSL_HANDSHAKE_v2_STATES['SERVER_CERTIFICATE']
@@ -674,6 +666,11 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         for p in lays:
             _, payload, __ = p
             if _ == "application_data":
+                if __[0] == "fragmented":
+                    self.fragment_len = __[1]
+                    self.inqueuebuf = b""
+                    self.inqueuebuf += payload[5:]
+                    return ("FRAGMENTED", 0)
                 plain_msg = self._mk_decryption(payload, layertype=23)         #解密应用层数据，注意和握手层数据使用的layertype区分开
                 if plain_msg == None:
                     print("[X]unsolved decryption! so why?", self.SNI, payload)
@@ -706,7 +703,26 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         msg = self._mk_TLS_record(e_data, 23)
         self.sendqueue.put((self.addr,msg))
 
-    def handle_data(self, pkt):        #pkt是TLS层,type:class TLS
+    def handle_fragment(self, pkt):
+        """
+        如果收到一个fragment的后续残片（首片由handle_data处理）
+        需要跟buffer中的其他残片重组，注意，由于tcp是有序的，因此，残片也是有序的。
+        """
+        if self.state == SSL_HANDSHAKE_v2_STATES['HANDSHAKE_COMPLETED']:
+            f_len = len(pkt)
+            if self.fragment_len is not None:
+                self.inqueuebuf += pkt
+                if len(self.inqueuebuf) == self.fragment_len:
+                    plain_msg = self._mk_decryption(self.inqueuebuf, layertype=23)
+                    if plain_msg is None:
+                        return ([plain_msg], 0)
+                    else:
+                        raise Exception("[X]still no good AEAD??", self.inqueuebuf)
+        else:
+            print("[X] unsupported fragment")
+
+
+    def handle_data(self, pkt):        
         """
         根据当前状态调用相应的处理函数
         需要获得这个包里面是什么类型的数据？
@@ -717,11 +733,12 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         """
         lays = parse_data(pkt)
         states = [t[2] for t in lays]
+        types = [t[0] for t in lays]
         if 'client_hello' in states and self.state == SSL_HANDSHAKE_v2_STATES['HELLO_REQUEST']:
             return self.handle_client_hello(pkt)
         elif "client_key_exchange" in states and self.state >= SSL_HANDSHAKE_v2_STATES['SERVER_HELLO_DONE'] and self.state < SSL_HANDSHAKE_v2_STATES['CLIENT_FINISHED']:
             return self.handle_client_key_exchange(lays)
-        elif "application_data" in states and self.state == SSL_HANDSHAKE_v2_STATES['HANDSHAKE_COMPLETED']:
+        elif "application_data" in types and self.state == SSL_HANDSHAKE_v2_STATES['HANDSHAKE_COMPLETED']:
             # appdata
             return self.session_established(lays)
         elif "alert" in states:

@@ -1,0 +1,3 @@
+[[proxy:]]远端服务器 13.107.21.239:443
+    回复内网客户机 192.168.4.10:62931
+    明文为：b'HTTP/1.1 200 OK\r\nCache-Control: public, max-age=3600\r\nContent-Length: 265\r\nContent-Type: application/json; charset=utf-8\r\nX-Cache: TCP_HIT\r\nX-Frame-Options: sameorigin\r\nX-MSEdge-Ref: Ref A: A478D450705F41539250396050143849 Ref B: SIN30EDGE0809 Ref C: 2025-01-09T00:38:43Z\r\nDate: Thu, 09 Jan 2025 00:38:42 GMT\r\n\r\n[{"name":"domains_config_gz","url":"https://edgeassetservice.azureedge.net/assets/domains_config_gz/3.0.7/asset?assetgroup=EntityExtractionDomainsConfig","version":{"major":3,"minor":0,"patch":7},"hash":"qkqVP4ULMorUoKIMHIN7P1JwW3IU7zNkxpUtu+JX0gI=","size":369058}]'

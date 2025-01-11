@@ -1,0 +1,3 @@
+[[proxy:]]远端服务器 153.3.238.102:443
+    回复内网客户机 192.168.4.10:54063
+    明文为：b'HTTP/1.1 200 OK\r\nCache-Control: private\r\nContent-Length: 111\r\nContent-Type: application/json;charset=utf-8\r\nDate: Sat, 11 Jan 2025 11:44:05 GMT\r\nExpires: Sat, 11 Jan 2025 11:44:05 GMT\r\nServer: Apache\r\nTracecode: 26457585300784436490011119\r\nX-Powered-By: HHVM\r\n\r\n/**/jQuery110206275506613111175_1736595803240({"status":"1","t":"1736595840000","set_cache_time":"","data":[]})'

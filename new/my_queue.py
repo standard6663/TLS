@@ -13,6 +13,8 @@ from ctypes import Structure, c_uint32, c_uint16,memmove, sizeof,create_string_b
 
 fpath = "tc_egress.c"
 
+used_ports = set()
+
 class key_t(Structure):
     _fields_ = [
         ("src_ip", c_uint32),    # __be32 src_ip
@@ -80,46 +82,34 @@ def signal_handler(sig, frame):
     print("[*]Stopping the sniffing...")
     running = False  # 设置标志以退出 sniff 循环
 """
+def find_nat_port():
+    """
+    尝试找到本机可用的最小端口，同时维护已使用端口表。
+    :return: 本机可用的最小端口。
+    """
+    global used_ports  # 使用全局变量来维护已分配端口
 
-def find_nat_port(src_ip, src_port):
-    try:
-        # 执行conntrack命令
-        result = subprocess.run(['sudo', 'conntrack', '-L'], 
-                              capture_output=True, 
-                              text=True)
-        
-        # 按行处理输出
-        for line in result.stdout.split('\n'):
-            if not line.startswith('tcp'):
-                continue
-                
-            # 提取两组完整的地址信息
-            pattern = r'src=(\d+\.\d+\.\d+\.\d+).*?dst=(\d+\.\d+\.\d+\.\d+).*?sport=(\d+).*?dport=(\d+).*?src=(\d+\.\d+\.\d+\.\d+).*?dst=(\d+\.\d+\.\d+\.\d+).*?sport=(\d+).*?dport=(\d+)'
-            matches = re.search(pattern, line)
-            
-            if not matches:
-                continue
-                
-            # 提取所有信息
-            orig_src_ip = matches.group(1)
-            orig_sport = matches.group(3)
-            reply_dst_ip = matches.group(6)
-            reply_dport = matches.group(8)
-            
-            # 匹配源IP和源端口
-            if orig_src_ip == src_ip and orig_sport == src_port:
-                # 检查是否发生NAT转换
-                if orig_src_ip != reply_dst_ip:
-                    return reply_dport
-                else:
-                    return orig_sport
-                    
-        return None
-        
-    except subprocess.CalledProcessError as e:
-        raise f"执行命令失败: {e}"
-    except Exception as e:
-        raise f"发生错误: {e}"
+    for local_port in range(1024, 65536):  # 遍历用户端口范围
+        # 检查端口是否已经在 used_ports 中
+        if local_port in used_ports:
+            # 如果端口在 used_ports 中，跳过
+            #print(f"端口 {local_port} 已在 used_ports 中，跳过。")
+            continue
+
+        try:
+            # 创建 socket
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                # 尝试绑定到本地指定端口
+                s.bind(("", local_port))
+                #print(f"本地端口 {local_port} 可用。")
+                used_ports.add(local_port)  # 将找到的端口添加到 used_ports
+                return local_port
+        except OSError:
+            # 如果绑定失败，尝试下一个端口
+            continue
+
+    print("未能找到可用的端口。")
+    return None
 
 
 def record(pkt, adtbl):
@@ -138,14 +128,23 @@ def record(pkt, adtbl):
         dst_port = tcp_pkt.dport
         _addr = (src_ip, src_port)
         if _addr not in adtbl:
-            nat_port = find_nat_port(src_ip, src_port)
+            nat_port = find_nat_port()
             adtbl[_addr] = (dst_ip, dst_port, nat_port)
             key = get_key(src_ip, src_port)
             value = get_value(dst_ip, dst_port)
             # 更新 Map
             map_fd[key] = value        #有问题
-            print("[*] key changed..",(src_ip, src_port))        
-
+            #print("[*] key changed..",(src_ip, src_port))
+            #print(f"[*]透明代理流量劫持  原主机{src_ip}:{src_port}请求远端{dst_ip}:{dst_port}")
+            if dst_port == 443:
+                log_content = []
+                log_content.append(f"[*]透明代理流量劫持  [客户端]{src_ip}:{src_port}请求 [远端服务器]{dst_ip}:{dst_port}")
+                log_content.append(f"劫持结果: [客户端]{src_ip}:{src_port}->[透明代理]192.168.4.1:443---[代理]192.168.0.112:{nat_port}->{dst_ip}:{dst_port}")
+                log_content.append(f"服务端回复流量:[远端服务器]{dst_ip}:{dst_port}->[代理]192.168.0.112:{nat_port}")
+                log_content.append(f"回复劫持结果:[透明代理]192.168.0.112:{nat_port}->[客户端]{src_ip}:{src_port}===>[远端服务器]{dst_ip}:{dst_port}->[客户端]{src_ip}:{src_port}")
+                with open("modifyip.log", "a") as log_file:
+                    for line in log_content:
+                        log_file.write(line + "\n")
 
 filter_rule = "tcp and src net 192.168.4.0/24"
 

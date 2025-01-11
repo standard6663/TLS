@@ -1,0 +1,2 @@
+[proxy:]内网客户机 192.168.4.10:54536
+    明文为：b'GET /static/superman/js/lib/esl-d776bfb1aa.js HTTP/1.1\r\nAccept: application/javascript, */*;q=0.8\r\nHost: pss.bdstatic.com\r\nConnection: Keep-Alive\r\nReferer: https://www.baidu.com/\r\nAccept-Language: zh-CN\r\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; rv:11.0) like Gecko\r\nAccept-Encoding: gzip, deflate\r\n\r\n'

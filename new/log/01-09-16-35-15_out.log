@@ -1,0 +1,2 @@
+[proxy:]内网客户机 192.168.4.10:54586
+    明文为：b'GET /api/update/win32-x64-user/stable/fabdb6a30b49f79a7aba0f2ad9df9b399473380f HTTP/1.1\r\nHost: update.code.visualstudio.com\r\nConnection: keep-alive\r\nSec-Fetch-Site: none\r\nSec-Fetch-Mode: no-cors\r\nSec-Fetch-Dest: empty\r\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Code/1.96.2 Chrome/128.0.6613.186 Electron/32.2.6 Safari/537.36\r\nAccept-Encoding: gzip, deflate, br, zstd\r\nAccept-Language: en-US\r\n\r\n'

@@ -1,0 +1,3 @@
+[[proxy:]]远端服务器 13.107.246.73:443
+    回复内网客户机 192.168.4.10:60492
+    明文为：b'HTTP/1.1 200 OK\r\nDate: Sat, 11 Jan 2025 06:22:40 GMT\r\nContent-Type: application/json\r\nContent-Length: 493\r\nConnection: keep-alive\r\nContent-MD5: fxjbjc32h7eErnD5jtBtbg==\r\nLast-Modified: Fri, 10 Jan 2025 03:38:22 GMT\r\nETag: 0x8DD31283BC6C624\r\nx-ms-request-id: 37543d0a-d01e-0028-1411-630fbe000000\r\nx-ms-version: 2009-09-19\r\nx-ms-lease-status: unlocked\r\nx-ms-blob-type: BlockBlob\r\nx-azure-ref: 20250111T062240Z-r15d4dc76fdnh62ghC1SGE93ps00000020dg000000002y5d\r\nx-fd-int-roxy-purgeid: 82128592\r\nX-Cache: TCP_HIT\r\nAccept-Ranges: bytes\r\n\r\n'

@@ -96,8 +96,6 @@ c_qu用于各个端口对应的子进程收取主进程命令
 
 """
 
-used_ports = set()
-
 
 def find_nat_port():
     """
@@ -183,6 +181,8 @@ def real_host_proxy(ADDR):
                     after_TLS(ADDR, _)     #打开代理模块,a more adventurous way
                 elif RET == 'HANDSHAKE_SUCCESS':
                     pass
+                elif RET == "FRAGMENTED":
+                    print("[*] a fragment detected")
                 elif RET == 'END':
                     pass         #发生错误或者alert或者连接断开，未知
                 else:
@@ -191,7 +191,13 @@ def real_host_proxy(ADDR):
                             send_AppData_Queue.put((ADDR, ret))
                 soc_table[ADDR][1] = smch
             else:
-                pass
+                if soc_table[ADDR][1] is not None:
+                    print(f"[$$$] tls fragment: {ADDR}\n")
+                    smch = soc_table[ADDR][1]
+                    ret = smch.handle_fragment(payload)
+                    if ret:
+                        send_AppData_Queue.put((ADDR, ret))
+                soc_table[ADDR][1] = smch
         else:           #socket终结
             try:
                 soc_table[ADDR][0].close()
@@ -230,7 +236,6 @@ def p_start(ADDR,sni,port):
     """
     # 创建套接字
     # 创建一个普通的 TCP socket
-    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     _,__,rIP,rPort = ADDR
     print("[+] new proxy process:", rIP,rPort,sni)
     # 创建一个客户端 SSL 上下文，禁用所有证书验证

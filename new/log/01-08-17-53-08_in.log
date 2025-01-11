@@ -1,0 +1,6 @@
+[[proxy:]]远端服务器 182.61.200.166:443
+    回复内网客户机 192.168.4.10:52988
+    明文为：b'HTTP/1.1 200 OK\r\nCache-Control: private, max-age=0, no-cache\r\nContent-Length: 43\r\nContent-Type: image/gif\r\nDate: Wed, 08 Jan 2025 09:53:08 GMT\r\nPragma: no-cache\r\nServer: apache\r\nStrict-Transport-Security: max-age=172800\r\nX-Content-Type-Options: nosniff\r\n\r\nGIF89a\x01\x00\x01\x00\x80\x01\x00\x00\x00\x00\xff\xff\xff!\xf9\x04\x01\x00\x00\x01\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02L\x01\x00;'
+[[proxy:]]远端服务器 182.61.200.6:443
+    回复内网客户机 192.168.4.10:52971
+    明文为：b'HTTP/1.1 200 OK\r\nAccess-Control-Allow-Credentials: true\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: no-cache\r\nConnection: keep-alive\r\nContent-Length: 0\r\nContent-Type: image/gif\r\nDate: Wed, 08 Jan 2025 09:53:08 GMT\r\nPragma: no-cache\r\nServer: nginx/1.8.0\r\nSet-Cookie: BAIDUID_BFESS=DEA12DC0C003E5E6574FCBD8D4934738:FG=1; Path=/; Domain=baidu.com; Expires=Thu, 08 Jan 2026 09:53:08 GMT; Max-Age=31536000; Secure; SameSite=None\r\nTracecode: 31888902610262792458010817\r\n\r\n'

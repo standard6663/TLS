@@ -1,0 +1,2 @@
+[proxy:]内网客户机 192.168.4.10:54852
+    明文为：b'PUT 4 WNS\\CHALLENGE 0 163\r\nMS-CV: Q3pD2avI6E+E3s3E.4\r\nContext: 882ed86e3e8acd63\r\n\r\n<challenge><appId>PROD0120PW!CCV9@</appId><response>9d7402156fed91b9a80ca23a572298dd</response></challenge>'

@@ -1,0 +1,9 @@
+[[proxy:]]远端服务器 20.197.71.89:443
+    回复内网客户机 192.168.4.10:54852
+    明文为：b'CNT 1 CON 236\r\nContext: ec1cc65ff2aceadc\r\nMS-CV: Q3pD2avI6E+E3s3E.1.0\r\n\r\n<connect-response><ver>1</ver><session><id>Mtp1.775/84714174.9ea680ed-843c-321b-6b44-9dd71a0a797c</id><timeout>2000</timeout></session><qostest>false</qostest></connect-response>'
+[[proxy:]]远端服务器 20.197.71.89:443
+    回复内网客户机 192.168.4.10:54852
+    明文为：b'ATH 2 CON 58\r\nContext: ec1cc65ff2aceadc\r\nMS-CV: Q3pD2avI6E+E3s3E.2.0\r\n\r\n'
+[[proxy:]]远端服务器 20.197.71.89:443
+    回复内网客户机 192.168.4.10:54852
+    明文为：b'BND 3 CON 134\r\nContext: ec1cc65ff2aceadc\r\nMS-CV: Q3pD2avI6E+E3s3E.3.0\r\n\r\n<wns-response><ver>1</ver><nonce>76169279918025443531</nonce></wns-response>'

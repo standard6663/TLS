@@ -1,0 +1,3 @@
+[[proxy:]]远端服务器 13.107.21.239:443
+    回复内网客户机 192.168.4.10:62930
+    明文为：b'HTTP/1.1 200 OK\r\nCache-Control: public, max-age=3600\r\nContent-Length: 271\r\nContent-Type: application/json; charset=utf-8\r\nX-Cache: TCP_HIT\r\nX-Frame-Options: sameorigin\r\nX-MSEdge-Ref: Ref A: 90D9E8806867466BA2D38EBF21097976 Ref B: SIN30EDGE0519 Ref C: 2025-01-09T00:38:42Z\r\nDate: Thu, 09 Jan 2025 00:38:41 GMT\r\n\r\n[{"name":"arbitration_priority_list","url":"https://edgeassetservice.azureedge.net/assets/arbitration_priority_list/21.1.3/asset?assetgroup=ArbitrationService","version":{"major":21,"minor":1,"patch":3},"hash":"fNcggsjHfHFapM8+ZLJQftAMU2IFg2TGtEHdJyQ0xuM=","size":19780}]'

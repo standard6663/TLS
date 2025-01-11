@@ -1,0 +1,2 @@
+[proxy:]内网客户机 192.168.4.10:57876
+    明文为：b'GET /v1/buckets/monitor/collections/changes/changeset?_expected=%221736413029467%22 HTTP/1.1\r\nHost: firefox.settings.services.mozilla.com\r\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:134.0) Gecko/20100101 Firefox/134.0\r\nAccept: */*\r\nAccept-Language: en-US,en;q=0.5\r\nAccept-Encoding: gzip, deflate, br, zstd\r\nConnection: keep-alive\r\nIf-Modified-Since: Thu, 09 Jan 2025 08:57:09 GMT\r\n\r\n'

@@ -1,0 +1,3 @@
+[[proxy:]]远端服务器 13.107.21.239:443
+    回复内网客户机 192.168.4.10:57749
+    明文为：b'HTTP/1.1 304 Not Modified\r\nCache-Control: public, max-age=43200\r\nContent-Type: application/json; charset=utf-8\r\nContent-Encoding: gzip\r\nETag: "5E25271B8190D943537AD3FDB50874FC133E8B4A00380E2A6A888D63386F728B"\r\nVary: Accept-Encoding\r\nX-Cache: TCP_HIT\r\nX-Mesh-Client-TTL: 72\r\nStrict-Transport-Security: max-age=0\r\nX-MSEdge-Ref: Ref A: 147ED1A2D4804623ABCB0852729AF6DD Ref B: SIN30EDGE0810 Ref C: 2025-01-09T10:16:48Z\r\nDate: Thu, 09 Jan 2025 10:16:47 GMT\r\n\r\n'

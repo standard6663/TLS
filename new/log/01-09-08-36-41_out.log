@@ -1,0 +1,2 @@
+[proxy:]内网客户机 192.168.4.10:62813
+    明文为：b'BND 3 CON\\WNS 1044479 197\r\nMS-CV: VneEYk5Wqky4Sf4K.3\r\nContext: db56547bdd8e614c\r\n\r\n<wns><ver>1</ver><client><name>WPN</name><ver>1.0</ver></client><options><pwrmode mode="0"></pwrmode></options><lastMsgId>0</lastMsgId></wns>'

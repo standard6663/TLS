@@ -1,0 +1,6 @@
+[[proxy:]]远端服务器 20.198.162.78:443
+    回复内网客户机 192.168.4.10:59515
+    明文为：b'PUT 4 WNS 58\r\nContext: 72dc1260d3bcab48\r\nMS-CV: T8rh46pFu0ePg7zE.4.0\r\n\r\n'
+[[proxy:]]远端服务器 20.198.162.78:443
+    回复内网客户机 192.168.4.10:59515
+    明文为：b'BND 5 CON 134\r\nContext: 781e303529a5c601\r\nMS-CV: T8rh46pFu0ePg7zE.5.0\r\n\r\n<wns-response><ver>1</ver><nonce>54407889121037615251</nonce></wns-response>'

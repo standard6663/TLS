@@ -123,8 +123,12 @@ def parse_data(payload):
         if record_type == 21:
             #print("  alert")
             handshake_type_str = "alert"
-        records.append((record_type_str, record_content, handshake_type_str))
+        
         pointer += record_len
+        if pointer > len_left and record_type_str == "application_data":
+            print("[$$] a packet has been reassembled, this is the precursor")
+            handshake_type_str = ("fragmented", len_left-5)         #this is a fragment
+        records.append((record_type_str, record_content, handshake_type_str))
     return records
             
 if __name__ == '__main__':

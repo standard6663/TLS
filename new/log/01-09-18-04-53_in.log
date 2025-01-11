@@ -1,0 +1,6 @@
+[[proxy:]]远端服务器 13.107.21.239:443
+    回复内网客户机 192.168.4.10:57144
+    明文为：b'HTTP/1.1 200 OK\r\nCache-Control: max-age=0, no-cache, no-store, must-revalidate\r\nContent-Length: 420\r\nContent-Type: application/json; charset=utf-8\r\nX-Cache: CONFIG_NOCACHE\r\nX-MSEdge-Ref: Ref A: 425B155516AD43D1B375F7E7272B4A9D Ref B: SIN30EDGE0312 Ref C: 2025-01-09T10:04:52Z\r\nDate: Thu, 09 Jan 2025 10:04:53 GMT\r\n\r\n{"signature":"py+UGMYfucmR3ojf0IgiYhyfdx+82BSfTv6EBnRvVv8iBgXsx/xQ1XtiAixsjjvum9YiwiRFurGVAgPLReQRgzvPgGMhqKWXrs6ir/QyblKPaVUshVhGMR6z/9eJgknYhaC3BA+Yx35S7cD2mCoLNd39z0tmhCWzauFf/lEUWzM7fbRqyjIQwMg0SztQ7kI1CpOXXWHae0IQ36bI9OO6sgLxsaTsImqCKYX5W/c1QY06qGd1oa7nZrIXK7gX1I8Z4QjEfkunY9yL8oWbdmL'
+[[proxy:]]远端服务器 13.107.21.239:443
+    回复内网客户机 192.168.4.10:57144
+    明文为：b'Sz8axEP6eywZ3J11R5ONJvECLp9ngH7qtLmEYeosA/ub7gfhVe5AVhhbVP4UPEygkjQ==","expiry":"2025-04-03","invalid_ids":[],"protocol_version":1}'

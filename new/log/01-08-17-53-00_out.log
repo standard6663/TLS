@@ -1,0 +1,2 @@
+[proxy:]内网客户机 192.168.4.10:52986
+    明文为：b'POST /RST2.srf HTTP/1.0\r\nConnection: Keep-Alive\r\nContent-Type: application/soap+xml\r\nAccept: */*\r\nUser-Agent: MSAWindows/45 (OS 10.0.22631.0.0 ni_release; IDK 10.0.22621.1 ; Cfg 16.000.29325.00; Test 0)\r\nContent-Length: 4742\r\nHost: login.live.com\r\n\r\n'

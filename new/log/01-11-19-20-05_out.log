@@ -1,0 +1,4 @@
+[proxy:]内网客户机 192.168.4.10:53368
+    明文为：b'GET /weathermapdata/1/static/weather/taskbar/animation/20240908.1/Weather/W33_ClearNight/W33_ClearNight_02.svg HTTP/1.1\r\nAccept: */*\r\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; Trident/7.0; rv:11.0) like Gecko\r\nHost: assets.msn.com\r\nConnection: Keep-Alive\r\nAccept-Language: zh-CN\r\nUA-CPU: AMD64\r\nAccept-Encoding: gzip, deflate\r\n\r\n'
+[proxy:]内网客户机 192.168.4.10:53369
+    明文为：b'GET /weathermapdata/1/static/weather/taskbar/animation/20240908.1/Weather/W33_ClearNight/W33_ClearNight_01.svg HTTP/1.1\r\nAccept: */*\r\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; Trident/7.0; rv:11.0) like Gecko\r\nHost: assets.msn.com\r\nConnection: Keep-Alive\r\nAccept-Language: zh-CN\r\nUA-CPU: AMD64\r\nAccept-Encoding: gzip, deflate\r\n\r\n'

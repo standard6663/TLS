@@ -1,0 +1,3 @@
+[[proxy:]]远端服务器 60.28.200.196:443
+    回复内网客户机 192.168.4.10:54409
+    明文为：b'HTTP/1.1 200 OK\r\nDate: Thu, 09 Jan 2025 08:31:27 GMT\r\nContent-Type: text/plain\r\nContent-Length: 0\r\nConnection: keep-alive\r\nServer: elb\r\n\r\n'

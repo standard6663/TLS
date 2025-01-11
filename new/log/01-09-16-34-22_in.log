@@ -1,0 +1,3 @@
+[[proxy:]]远端服务器 202.89.233.96:443
+    回复内网客户机 192.168.4.10:54558
+    明文为：b'HTTP/1.1 200 OK\r\nVary: Origin\r\nStrict-Transport-Security: max-age=31536000; includeSubDomains; preload\r\nAccess-Control-Allow-Origin: https://ntp.msn.cn\r\nAccess-Control-Allow-Credentials: true\r\nAccess-Control-Allow-Headers: cache-control,content-type,x-ms-authcookiename,x-ms-flightid,x-msedge-clientid,x-msedge-market\r\nAccess-Control-Allow-Methods: POST\r\nAccess-Control-Max-Age: 86400\r\nX-Cache: CONFIG_NOCACHE\r\nX-MSEdge-Ref: Ref A: 4235344FF1AC43DC8DD8C9ED898E8425 Ref B: BJ1EDGE0521 Ref C: 2025-01-09T08:34:22Z\r\nDate: Thu, 09 Jan 2025 08:34:21 GMT\r\nContent-Length: 0\r\n\r\n'
