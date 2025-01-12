@@ -478,11 +478,14 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
                     init_seq = pkcs_os2ip(self._oppo_nonce_explicit_init)
                     eiv_seq = pkcs_os2ip(eiv)
                     _seq = eiv_seq - init_seq
+                    if _seq == seq:
+                        return None
                     print("[X]from tls AeadERROR: i have no idea why:>", init_seq, eiv_seq, _seq, seq)
                     eiv = self._dec_cipher.lookinto()
                     print("[DEBUG]", eiv, eiv_seq)
-                    Flag = False
-                    dec = None
+                    #Flag = False
+                    self.dec_seq = _seq
+                    seq = _seq              #启发式尝试解密
                 
         elif self._dec_cipher.type == "stream":
             pass
@@ -661,7 +664,10 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         连接建立完毕，准备解密应用层数据。
         如果遭遇分片，应该存入inqueuebuf，等到内容恰好满了则开始解密
         """
-        print("[#]received one application data")
+        #print("[#]received one application data")
+        if self.tls_session is not None:
+            self.tls_session = None
+            self.certs = []
         recs = []
         #print(_msg)
         for p in lays:
@@ -721,10 +727,18 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
                     else:
                         raise Exception("[X]still no good AEAD??", self.inqueuebuf)
                 else:
-                    print(f"[$$$]{self.SNI}still fragment rebuild",len(self.inqueuebuf),self.fragment_len)
-                    return("IN_REASSEMBLE",0)
+                    l1 = len(self.inqueuebuf)
+                    print(f"[$$$]{self.SNI}still fragment rebuild",l1,self.fragment_len)
+                    if l1 > self.fragment_len:
+                        self.inqueuebuf = b''           #重组失败，数据肯定不能解密
+                        return ("IN_REASSEMBLE", -1)
+                    return ("IN_REASSEMBLE",0)
+            else:
+                print("[X] unsupported fragment")
+                return("ERROR", 0)
         else:
             print("[X] unsupported fragment")
+            return("ERROR", 0)
 
 
     def handle_data(self, pkt):        
@@ -780,4 +794,4 @@ if __name__ == '__main__':
                     for ret in rets:
                         print(ret.decode())
             except:
-                raise("error")
+                raise Exception("error")

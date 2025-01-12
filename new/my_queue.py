@@ -147,7 +147,7 @@ def record(pkt, adtbl):
                 log_content.append(f"[*]透明代理流量劫持  [客户端]{src_ip}:{src_port}请求 [远端服务器]{dst_ip}:{dst_port}")
                 log_content.append(f"劫持结果: [客户端]{src_ip}:{src_port}->[透明代理]192.168.4.1:443---[代理]192.168.0.112:{nat_port}->{dst_ip}:{dst_port}")
                 log_content.append(f"服务端回复流量:[远端服务器]{dst_ip}:{dst_port}->[代理]192.168.0.112:{nat_port}")
-                log_content.append(f"回复劫持结果:[透明代理]192.168.0.112:{nat_port}->[客户端]{src_ip}:{src_port}===>[远端服务器]{dst_ip}:{dst_port}->[客户端]{src_ip}:{src_port}")
+                log_content.append(f"回复劫持结果:[透明代理]192.168.4.1:443->[客户端]{src_ip}:{src_port}===>[远端服务器]{dst_ip}:{dst_port}->[客户端]{src_ip}:{src_port}")
                 with open("../syslog/modifyip.log", "a") as log_file:
                     for line in log_content:
                         log_file.write(line + "\n")

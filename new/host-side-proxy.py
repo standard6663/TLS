@@ -159,18 +159,19 @@ def after_TLS(ADDR, sni):
     subproc = Process(target=new_proxy_proc, args=(_addr, sni, n_port, c_qu, recv_Appdata_queue))
     #启动子进程，并将子进程的cmd_queue和send_AppData_Queue, recv_Appdata_queue传给子进程
     subproc.start()
-    cmd_queue.put((ADDR,"start",None))
+    with lock:
+        cmd_queue_dict[ADDR].put(("start",None))
     
-def dispatch_commands():
-    """
-    <thread>
-    监听命令队列，并执行相应的操作
-    """
-    print("[+]command dispatcher starts")
-    while True:
-        ADDR, cmd, _ = cmd_queue.get(block=True)
-        with lock:
-            cmd_queue_dict[ADDR].put((cmd, _))    
+# def dispatch_commands():
+#     """
+#     <thread>
+#     监听命令队列，并执行相应的操作
+#     """
+#     print("[+]command dispatcher starts")
+#     while True:
+#         ADDR, cmd, _ = cmd_queue.get(block=True)
+#         with lock:
+#             cmd_queue_dict[ADDR].put((cmd, _))    
 
 
 def real_host_proxy(ADDR):
@@ -215,7 +216,10 @@ def real_host_proxy(ADDR):
                     smch = soc_table[ADDR][1]
                     RET,_ = smch.handle_fragment(payload)
                     if RET == 'IN_REASSEMBLE':
-                        pass
+                        if _ == -1:
+                            print("[@!] failed reassemble", ADDR)
+                    elif RET == 'ERROR':
+                        print(f"[X] unexpected fragment")
                     else:
                         for ret in RET:
                             if ret:
@@ -227,13 +231,16 @@ def real_host_proxy(ADDR):
                 del soc_table[ADDR][1]
                 del soc_table[ADDR]
                 #向cmd_queue发送消息，指示该subproc终止
+            except AttributeError:
+                del soc_table[ADDR][1]
+                del soc_table[ADDR]
+            except KeyError:
+                pass
+            finally:
                 with lock:
                     if ADDR in cmd_queue_dict:
                         cmd_queue_dict[ADDR].put(("END" ,0))
                 break
-            except KeyError:
-                pass
-        
         
                      
 
@@ -256,6 +263,7 @@ def listen(ADDR, socc, recv_Appdata_queue):
                 pass #该进程该结束了
         except OSError:
             print("[+]connection halted by process principal")
+            # need to be added into a deletion and tell the client
             flag_subp = False
 
 def p_start(ADDR,sni,port):
@@ -303,7 +311,11 @@ def new_proxy_proc(addr, sni, port, cmd_queue, recv_Appdata_queue):
             t.start()
         elif cmd[0] == "send":
             print("[+!] sending...")
-            soc_proc.sendall(cmd[1])
+            try:
+                soc_proc.sendall(cmd[1])
+            except Exception as e:
+                exception_name = type(e).__name__
+                print(f"[+X]{addr}ssl error", exception_name)
             # 处理发送AppData的命令
         elif cmd[0] == "END":
             print("[+!] end of a connection...")
@@ -321,7 +333,8 @@ def dispatch_forward():
     while True:
         ADDR, appdata, timeleak = send_AppData_Queue.get()
         #timestamp three
-        cmd_queue.put((ADDR,"send",appdata))
+        with lock:
+            cmd_queue_dict[ADDR].put(("send",appdata))
         time3 = gettime()
         if timeleak is not None:
             with open("../syslog/delay.log", "a") as log_file:
@@ -343,10 +356,10 @@ def dispatch_inside(recv_Appdata_Queue):
             smch = soc_table[_addr][1]
             #print("[+++]send back the return data to ", _addr)
             smch.send_data(appdata)
+            soc_table[_addr][1] = smch
         except KeyError:
-            print("[X] key error")
+            print("[X] unable to dispatch inside, maybe client closed the connection")
             pass
-        soc_table[_addr][1] = smch
 
 
 if __name__ == '__main__':
@@ -360,8 +373,8 @@ if __name__ == '__main__':
     sendingthread = Thread(target=my_send, args=(send2Host_queue,))
     sendingthread.start()
     print("[##]host-proxy proc starts")
-    dispatch_commands_thread = Thread(target=dispatch_commands)
-    dispatch_commands_thread.start()
+    # dispatch_commands_thread = Thread(target=dispatch_commands)
+    # dispatch_commands_thread.start()
     dispatch_forward_thread = Thread(target=dispatch_forward)
     dispatch_forward_thread.start()
     dispatch_inside_thread = Thread(target=dispatch_inside, args=(recv_Appdata_queue,))
