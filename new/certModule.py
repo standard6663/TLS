@@ -128,16 +128,18 @@ def gen_intermediate_ca():
 # 加载二级 CA 私钥和证书
 def load_intermediate_ca(intermediate_key_path, intermediate_cert_path):
     with open(intermediate_key_path, "rb") as key_file:
-        intermediate_private_key = serialization.load_pem_private_key(
-            key_file.read(),
-            password=None,
-            backend=default_backend()
-        )
+        keyf = key_file.read()
     with open(intermediate_cert_path, "rb") as cert_file:
-        intermediate_cert = x509.load_pem_x509_certificate(
-            cert_file.read(),
-            backend=default_backend()
-        )
+        certf = cert_file.read()
+    intermediate_private_key = serialization.load_pem_private_key(
+        keyf,
+        password=None,
+        backend=default_backend()
+    )
+    intermediate_cert = x509.load_pem_x509_certificate(
+        certf,
+        backend=default_backend()
+    )
     return intermediate_private_key, intermediate_cert
 
 

@@ -7,6 +7,7 @@ from TLS_prep import *
 from TLSv2 import SSL_v2_HandshakeStateMachine
 import time
 import ssl
+import signal
 """
 my_accept
 
@@ -18,6 +19,20 @@ send_AppData_Queue, recv_Appdata_queue,cmd_queue
 """
 
 addr_table, soc_table, send2Host_queue, protocol_state_queue, send_AppData_Queue, recv_Appdata_queue,cmd_queue = init_data_structure()
+
+start_time = time.time()
+
+def exit_handler(signal, frame):
+    global sock
+    sock.close()
+
+# 设置信号处理器
+signal.signal(signal.SIGTERM, exit_handler)
+signal.signal(signal.SIGINT, exit_handler)
+
+def gettime():
+    current = time.time()
+    return current - start_time
 
 def my_accept():
     """
@@ -84,7 +99,7 @@ def my_send(q):
             #向cmd_queue发送消息，指示该subproc终止
             with lock:
                 if ADDR in cmd_queue_dict:
-                    cmd_queue_dict[ADDR].put("END" ,0)
+                    cmd_queue_dict[ADDR].put(("END" ,0))
 
 
 cmd_queue_dict = {}
@@ -167,6 +182,8 @@ def real_host_proxy(ADDR):
     print("[***]real-host-proxy starts")
     while True:
         payload = my_recv(ADDR)     #监听tcp 载荷
+        # timestamp one
+        time_1 = gettime()
         if payload is not None and payload != -1:
             ver = is_TLS(payload)       #分析payload，目前需要实现一些不满足要求的流量的放行
             if ver != -1:
@@ -177,6 +194,8 @@ def real_host_proxy(ADDR):
                 else:
                     smch = soc_table[ADDR][1]
                 RET,_ = smch.handle_data(payload)     #修改parse_data, ret of handle，增加消息发送，增加证书管理
+                # timestamp two
+                #time_2 = gettime()
                 if RET == 'IN_HANDSHAKE':
                     after_TLS(ADDR, _)     #打开代理模块,a more adventurous way
                 elif RET == 'HANDSHAKE_SUCCESS':
@@ -188,15 +207,19 @@ def real_host_proxy(ADDR):
                 else:
                     for ret in RET:
                         if ret:
-                            send_AppData_Queue.put((ADDR, ret))
+                            send_AppData_Queue.put((ADDR, ret, time_1))
                 soc_table[ADDR][1] = smch
             else:
                 if soc_table[ADDR][1] is not None:
                     print(f"[$$$] tls fragment: {ADDR}\n")
                     smch = soc_table[ADDR][1]
-                    ret = smch.handle_fragment(payload)
-                    if ret:
-                        send_AppData_Queue.put((ADDR, ret))
+                    RET,_ = smch.handle_fragment(payload)
+                    if RET == 'IN_REASSEMBLE':
+                        pass
+                    else:
+                        for ret in RET:
+                            if ret:
+                                send_AppData_Queue.put((ADDR, ret, None))
                 soc_table[ADDR][1] = smch
         else:           #socket终结
             try:
@@ -206,7 +229,7 @@ def real_host_proxy(ADDR):
                 #向cmd_queue发送消息，指示该subproc终止
                 with lock:
                     if ADDR in cmd_queue_dict:
-                        cmd_queue_dict[ADDR].put("END" ,0)
+                        cmd_queue_dict[ADDR].put(("END" ,0))
                 break
             except KeyError:
                 pass
@@ -223,12 +246,17 @@ def listen(ADDR, socc, recv_Appdata_queue):
     ADDR是四元组
     接收消息，放入recv_Appdata_queue
     """
-    while True:
-        recv = socc.recv(4096)
-        if recv != b'':
-            recv_Appdata_queue.put((ADDR,recv))
-        else:
-            pass #该进程该结束了
+    flag_subp = True
+    while flag_subp:
+        try:
+            recv = socc.recv(4096)
+            if recv != b'':
+                recv_Appdata_queue.put((ADDR,recv))
+            else:
+                pass #该进程该结束了
+        except OSError:
+            print("[+]connection halted by process principal")
+            flag_subp = False
 
 def p_start(ADDR,sni,port):
     """
@@ -291,8 +319,16 @@ def dispatch_forward():
     <thread>
     """
     while True:
-        ADDR, appdata = send_AppData_Queue.get()
+        ADDR, appdata, timeleak = send_AppData_Queue.get()
+        #timestamp three
         cmd_queue.put((ADDR,"send",appdata))
+        time3 = gettime()
+        if timeleak is not None:
+            with open("../syslog/delay.log", "a") as log_file:
+                src_ip, src_port = ADDR
+                line = f"[客户端]{src_ip}:{src_port}流量 转发时延：{time3-timeleak}"
+                log_file.write(line + "\n")
+        
 
 #
 def dispatch_inside(recv_Appdata_Queue):
@@ -305,7 +341,7 @@ def dispatch_inside(recv_Appdata_Queue):
         _addr = (ADDR[0],ADDR[1])
         try:
             smch = soc_table[_addr][1]
-            print("[+++]send back the return data to ", _addr)
+            #print("[+++]send back the return data to ", _addr)
             smch.send_data(appdata)
         except KeyError:
             print("[X] key error")

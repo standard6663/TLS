@@ -127,7 +127,7 @@ def parse_data(payload):
         pointer += record_len
         if pointer > len_left and record_type_str == "application_data":
             print("[$$] a packet has been reassembled, this is the precursor")
-            handshake_type_str = ("fragmented", len_left-5)         #this is a fragment
+            handshake_type_str = ("fragmented", record_len)         #this is a fragment
         records.append((record_type_str, record_content, handshake_type_str))
     return records
             

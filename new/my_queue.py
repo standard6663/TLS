@@ -138,13 +138,22 @@ def record(pkt, adtbl):
             #print(f"[*]透明代理流量劫持  原主机{src_ip}:{src_port}请求远端{dst_ip}:{dst_port}")
             if dst_port == 443:
                 log_content = []
+                log_content.append(f"源IP：{src_ip}")
+                log_content.append(f"源端口：{src_port}")
+                log_content.append(f"目的IP：{dst_ip}")
+                log_content.append(f"目的端口：{dst_port}")
+                log_content.append(f"时间窗口：{tcp_pkt.window}")
+                log_content.append(f"协议类型：TCP")
                 log_content.append(f"[*]透明代理流量劫持  [客户端]{src_ip}:{src_port}请求 [远端服务器]{dst_ip}:{dst_port}")
                 log_content.append(f"劫持结果: [客户端]{src_ip}:{src_port}->[透明代理]192.168.4.1:443---[代理]192.168.0.112:{nat_port}->{dst_ip}:{dst_port}")
                 log_content.append(f"服务端回复流量:[远端服务器]{dst_ip}:{dst_port}->[代理]192.168.0.112:{nat_port}")
                 log_content.append(f"回复劫持结果:[透明代理]192.168.0.112:{nat_port}->[客户端]{src_ip}:{src_port}===>[远端服务器]{dst_ip}:{dst_port}->[客户端]{src_ip}:{src_port}")
-                with open("modifyip.log", "a") as log_file:
+                with open("../syslog/modifyip.log", "a") as log_file:
                     for line in log_content:
                         log_file.write(line + "\n")
+                    log_file.write("TCP 包信息:\n")
+                    log_file.write(tcp_pkt.show(dump=True))
+                    log_file.write("----------------\n")
 
 filter_rule = "tcp and src net 192.168.4.0/24"
 

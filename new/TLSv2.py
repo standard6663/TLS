@@ -659,6 +659,7 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
     def session_established(self, lays):
         """
         连接建立完毕，准备解密应用层数据。
+        如果遭遇分片，应该存入inqueuebuf，等到内容恰好满了则开始解密
         """
         print("[#]received one application data")
         recs = []
@@ -668,8 +669,9 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
             if _ == "application_data":
                 if __[0] == "fragmented":
                     self.fragment_len = __[1]
-                    self.inqueuebuf = b""
-                    self.inqueuebuf += payload[5:]
+                    self.inqueuebuf = b""               #初始化一个空的暂存区
+                    print("[@] DEBUG: fraged precursor:",self.SNI)
+                    self.inqueuebuf += payload          #没有被截断头部
                     return ("FRAGMENTED", 0)
                 plain_msg = self._mk_decryption(payload, layertype=23)         #解密应用层数据，注意和握手层数据使用的layertype区分开
                 if plain_msg == None:
@@ -709,15 +711,18 @@ class SSL_v2_HandshakeStateMachine:         #状态机,设置timeout？
         需要跟buffer中的其他残片重组，注意，由于tcp是有序的，因此，残片也是有序的。
         """
         if self.state == SSL_HANDSHAKE_v2_STATES['HANDSHAKE_COMPLETED']:
-            f_len = len(pkt)
             if self.fragment_len is not None:
                 self.inqueuebuf += pkt
                 if len(self.inqueuebuf) == self.fragment_len:
+                    print("[$$$]in fragment rebuild", self.fragment_len)
                     plain_msg = self._mk_decryption(self.inqueuebuf, layertype=23)
-                    if plain_msg is None:
+                    if plain_msg is not None:
                         return ([plain_msg], 0)
                     else:
                         raise Exception("[X]still no good AEAD??", self.inqueuebuf)
+                else:
+                    print(f"[$$$]{self.SNI}still fragment rebuild",len(self.inqueuebuf),self.fragment_len)
+                    return("IN_REASSEMBLE",0)
         else:
             print("[X] unsupported fragment")
 

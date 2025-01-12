@@ -28,7 +28,7 @@ class ProxyQueue1(qu):
     addr是两元组
     """
     def show(self, elem):
-        addr, plein = elem
+        addr, plein,_ = elem
         if len(plein) >= 2:
             log_message = f"[proxy:]内网客户机 {addr[0]}:{addr[1]}\n    明文为：{plein}\n"
             #print("log_message"+log_message)
