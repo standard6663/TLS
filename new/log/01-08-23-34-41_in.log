@@ -1,6 +1,0 @@
-[[proxy:]]远端服务器 20.197.71.89:443
-    回复内网客户机 192.168.4.10:60884
-    明文为：b'PUT 4 WNS 58\r\nContext: 27323492e03e5bf3\r\nMS-CV: PJYBMqcci0ekoCoP.4.0\r\n\r\n'
-[[proxy:]]远端服务器 20.197.71.89:443
-    回复内网客户机 192.168.4.10:60884
-    明文为：b'BND 5 CON 134\r\nContext: 62f5e074b5bba379\r\nMS-CV: PJYBMqcci0ekoCoP.5.0\r\n\r\n<wns-response><ver>1</ver><nonce>51034050314985572302</nonce></wns-response>'

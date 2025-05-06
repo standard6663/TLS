@@ -1,3 +1,0 @@
-[[proxy:]]远端服务器 13.107.21.239:443
-    回复内网客户机 192.168.4.10:51574
-    明文为：b'HTTP/1.1 200 OK\r\nCache-Control: max-age=691200\r\nContent-Length: 235\r\nContent-Type: application/json; charset=utf-8\r\nX-Cache: TCP_HIT\r\nX-MSEdge-Ref: Ref A: C54F870ADB1B48C6AD2E0132FE005C26 Ref B: SIN30EDGE0619 Ref C: 2025-01-07T01:56:32Z\r\nDate: Tue, 07 Jan 2025 01:56:31 GMT\r\n\r\n{"formResponses":[{"fields":[{"fieldSign":"-3022382997843643675","cId":"1886586001411929682|$|43777182478549141|$|-3022382997843643675","fieldType":0,"crowdDecisions":{"0":2,"1":0,"3":0},"metadata":0}],"formSign":"43777182478549141"}]}'

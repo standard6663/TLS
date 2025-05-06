@@ -1,3 +1,0 @@
-[[proxy:]]远端服务器 34.149.100.209:443
-    回复内网客户机 192.168.4.10:57876
-    明文为：b'HTTP/1.1 304 Not Modified\r\nDate: Thu, 09 Jan 2025 09:40:04 GMT\r\nAge: 2382\r\nLast-Modified: Thu, 09 Jan 2025 08:57:09 GMT\r\nCache-Control: public,max-age=3600\r\nAlt-Svc: clear\r\n\r\n'

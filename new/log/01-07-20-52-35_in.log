@@ -1,9 +1,0 @@
-[[proxy:]]远端服务器 20.197.71.89:443
-    回复内网客户机 192.168.4.10:54834
-    明文为：b'CNT 1 CON 226\r\nContext: 71d4\r\nMS-CV: D7v4hJrDYkanB43YRNUytw.0\r\n\r\n<connect-response><ver>1</ver><session><id>Mtp1.630/226523.2909248b-6b56-7229-0802-4aecc251324d</id><timeout>2000</timeout></session><qostest>false</qostest></connect-response>'
-[[proxy:]]远端服务器 20.197.71.89:443
-    回复内网客户机 192.168.4.10:54834
-    明文为：b'ATH 2 CON 50\r\nContext: 71d4\r\nMS-CV: NLdhAoqG7Eqe3JdnpPeLEA.0\r\n\r\n'
-[[proxy:]]远端服务器 20.197.71.89:443
-    回复内网客户机 192.168.4.10:54834
-    明文为：b'BND 3 CON 126\r\nContext: 71d4\r\nMS-CV: 2n/af3f0PEKeMsB07lqx1A.0\r\n\r\n<wns-response><ver>1</ver><nonce>17947695641296653288</nonce></wns-response>'

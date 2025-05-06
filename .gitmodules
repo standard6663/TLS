@@ -1,0 +1,3 @@
+[submodule "tls_mitm/cmdman"]
+	path = tls_mitm/cmdman
+	url = https://10.201.200.191:10830/DengQiyi/cmdman.git

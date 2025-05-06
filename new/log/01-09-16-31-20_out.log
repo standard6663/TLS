@@ -1,4 +1,0 @@
-[proxy:]内网客户机 192.168.4.10:54401
-    明文为：b'GET /13/2307/3117/5346/1JRKEyI8H1moT/bdudaW.png HTTP/1.1\r\nHost: mgtv-uploadfile.oss-cn-beijing.aliyuncs.com\r\nContent-Length: 0\r\nConnection: Keep-Alive\r\nAccept-Encoding: gzip, deflate\r\nAccept-Language: zh-CN,en,*\r\nUser-Agent: Mozilla/5.0\r\n\r\n'
-[proxy:]内网客户机 192.168.4.10:54405
-    明文为：b'GET /13/2307/3117/5346/1JRKEyI8H1moT/bdudaW.png HTTP/1.1\r\nHost: mgtv-uploadfile.oss-cn-beijing.aliyuncs.com\r\nContent-Length: 0\r\nConnection: Keep-Alive\r\nAccept-Encoding: gzip, deflate\r\nAccept-Language: zh-CN,en,*\r\nUser-Agent: Mozilla/5.0\r\n\r\n'

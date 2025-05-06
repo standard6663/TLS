@@ -1,6 +1,0 @@
-[proxy:]内网客户机 192.168.4.10:57468
-    明文为：b'HEAD /PreSignInSettings/Prod/2025-01-02-19-00-21/PreSignInSettingsConfig.json?OneDriveUpdate=ae751800b9e2aacae8f08e77998b HTTP/1.1\r\nConnection: Keep-Alive\r\nAccept: */*\r\nAccept-Encoding: identity\r\nUser-Agent: Microsoft BITS/7.8\r\nHost: oneclient.sfx.ms\r\n\r\n'
-[proxy:]内网客户机 192.168.4.10:57465
-    明文为：b'GET /odclientsettings/ProdV2?OneDriveUpdate=ae751800b9e2aacae8f08e77998b HTTP/1.1\r\nConnection: Keep-Alive\r\nAccept: */*\r\nAccept-Encoding: identity\r\nIf-Unmodified-Since: Thu, 02 Jan 2025 19:00:23 GMT\r\nUser-Agent: Microsoft BITS/7.8\r\nHost: g.live.com\r\nCookie: MR=0; MUID=03CCB6718ABA6318133CA31D8EBA6726\r\n\r\n'
-[proxy:]内网客户机 192.168.4.10:57468
-    明文为：b'GET /PreSignInSettings/Prod/2025-01-02-19-00-21/PreSignInSettingsConfig.json?OneDriveUpdate=ae751800b9e2aacae8f08e77998b HTTP/1.1\r\nConnection: Keep-Alive\r\nAccept: */*\r\nAccept-Encoding: identity\r\nIf-Unmodified-Since: Thu, 02 Jan 2025 19:00:23 GMT\r\nUser-Agent: Microsoft BITS/7.8\r\nHost: oneclient.sfx.ms\r\n\r\n'

@@ -1,6 +1,0 @@
-[[proxy:]]远端服务器 103.211.221.177:443
-    回复内网客户机 192.168.4.10:57857
-    明文为：b'HTTP/1.1 304 Not Modified\r\nConnection: keep-alive\r\nDate: Thu, 09 Jan 2025 10:19:02 GMT\r\nEtag: "6772786f-2d6"\r\nLast-Modified: Mon, 30 Dec 2024 10:39:43 GMT\r\nServer: BWS\r\nStrict-Transport-Security: max-age=31536000\r\nTracecode: 31219847242558636298010918\r\n\r\n'
-[[proxy:]]远端服务器 103.211.221.177:443
-    回复内网客户机 192.168.4.10:57857
-    明文为：b'HTTP/1.1 304 Not Modified\r\nConnection: keep-alive\r\nDate: Thu, 09 Jan 2025 10:19:02 GMT\r\nEtag: "6772786f-130c"\r\nLast-Modified: Mon, 30 Dec 2024 10:39:43 GMT\r\nServer: BWS\r\nStrict-Transport-Security: max-age=31536000\r\nTracecode: 25139821570647803146010918\r\n\r\n'

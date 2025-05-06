@@ -1,2 +1,0 @@
-[proxy:]内网客户机 192.168.4.10:57224
-    明文为：b'GET /chains/remote-settings.content-signature.mozilla.org-2025-02-06-16-56-05.chain HTTP/1.1\r\nHost: content-signature-2.cdn.mozilla.net\r\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:134.0) Gecko/20100101 Firefox/134.0\r\nAccept: */*\r\nAccept-Language: en-US,en;q=0.5\r\nAccept-Encoding: gzip, deflate, br, zstd\r\nConnection: keep-alive\r\nIf-Modified-Since: Wed, 18 Dec 2024 16:56:06 GMT\r\nIf-None-Match: "16578a2e6d00a35fd3799c39b50ed388"\r\n\r\n'

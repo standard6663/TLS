@@ -1,6 +1,0 @@
-[[proxy:]]远端服务器 153.3.237.239:443
-    回复内网客户机 192.168.4.10:60355
-    明文为：b'HTTP/1.1 200 OK\r\nAccess-Control-Allow-Credentials: true\r\nAccess-Control-Allow-Headers: Content-Type\r\nAccess-Control-Allow-Methods: POST, GET\r\nAccess-Control-Allow-Origin: https://www.baidu.com\r\nContent-Length: 105\r\nContent-Type: application/json; charset=utf-8\r\nDate: Sat, 11 Jan 2025 06:19:06 GMT\r\nTracecode: 21052073912369957130011102\r\n\r\n'
-[[proxy:]]远端服务器 153.3.237.239:443
-    回复内网客户机 192.168.4.10:60355
-    明文为：b'{"errno":0,"errmsg":"ok","data":{"log_id":"2105207391","action_rule":{"pos_1":[],"pos_2":[],"pos_3":[]}}}'

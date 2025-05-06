@@ -1,9 +1,0 @@
-[[proxy:]]远端服务器 103.235.46.96:443
-    回复内网客户机 192.168.4.10:51627
-    明文为：b"HTTP/1.1 200 OK\r\nBdpagetype: 3\r\nBdqid: 0xe55b89480124e32a\r\nConnection: keep-alive\r\nContent-Encoding: br\r\nContent-Security-Policy: frame-ancestors 'self' https://chat.baidu.com http://mirror-chat.baidu.com https://fj-chat.baidu.com https://hba-chat.baidu.com https://hbe-chat.baidu.com https://njjs-chat.baidu.com https://nj-chat.baidu.com https://hna-chat.baidu.com https://hnb-chat.baidu.com http://debug.baidu-int.com;\r\nContent-Type: text/html\r\nDate: Tue, 07 Jan 2025 01:59:47 GMT\r\nIs_status: 1\r\nServer: BWS/1.1\r\nSet-Cookie: H_PS_PSSID=61027_60853_61528_61359_61633_61722; path=/; expires=Wed, 07-Jan-26 01:59:47 GMT; domain=.baidu.com\r\nSet-Cookie: delPer=0; path=/; domain=.baidu.com\r\nSet-Cookie: BD_CK_SAM=1;path=/\r\nSet-Cookie: PSINO=7; domain=.baidu.com; path=/\r\nSet-Cookie: BDSVRTM=275; path=/\r\nStrict-Transport-Security: max-age=172800\r\nTraceid: 1736215187351792129016526954199916012330\r\nVary: Accept-Encoding\r\nX-Ua-Compatible: IE=Edge,chrome=1\r\nX-Xss-Protection: 1;mode=block\r\nContent-Length: 57\r\n\r\n\x05/\x00\x00\xc0\xf2\x96\xaa}(\xac\xf3\xa9\x9a\xf9\xdf\\P\xfc\xa1U\xd9\x07(\xa9\xe4QTT\xc3\xd3F\t\xd6\xa4\xf7\xe0\xe0\r\xd1R\xf3\x95\xc7\r\xc7'\x85\xf8\xe0\\\xc4vd\xc3\xd3\x01"
-[[proxy:]]远端服务器 104.208.16.95:443
-    回复内网客户机 192.168.4.10:51457
-    明文为：b'HTTP/1.1 100 Continue\r\n\r\n'
-[[proxy:]]远端服务器 104.208.16.95:443
-    回复内网客户机 192.168.4.10:51457
-    明文为：b'HTTP/1.1 200 OK\r\nContent-Length: 9\r\nContent-Type: application/json\r\nServer: Microsoft-HTTPAPI/2.0\r\nStrict-Transport-Security: max-age=31536000\r\ntime-delta-millis: 1418\r\nAccess-Control-Allow-Headers: time-delta-millis\r\nAccess-Control-Allow-Methods: POST\r\nAccess-Control-Allow-Credentials: true\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Expose-Headers: time-delta-millis\r\nDate: Tue, 07 Jan 2025 01:59:48 GMT\r\n\r\n{"acc":4}'

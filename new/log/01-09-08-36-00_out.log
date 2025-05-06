@@ -1,2 +1,0 @@
-[proxy:]内网客户机 192.168.4.10:62792
-    明文为：b'CNT 1 CON 314\r\nMS-CV: JRwlBB7lfE6X3g4C.1\r\nContext: dec707bb55c4103\r\n\r\n<connect><ver>2</ver><agent><os>Windows</os><osVer>10.0.0.0.22631.2861</osVer><proc>x64</proc><lcid>zh-CN</lcid><geoId>45</geoId><aoac>0</aoac><deviceType>1</deviceType><deviceName>00188011CB245CF9</deviceName><followRetry>true</followRetry></agent></connect>'

@@ -1,3 +1,0 @@
-[[proxy:]]远端服务器 20.198.162.78:443
-    回复内网客户机 192.168.4.10:55417
-    明文为：b'PUT 4 WNS 58\r\nContext: cb216380281e5b6c\r\nMS-CV: SnIZU5WpOUC1NbGY.4.0\r\n\r\n'

@@ -1,6 +1,0 @@
-[proxy:]内网客户机 192.168.4.10:53643
-    明文为：b'GET /platform_oss/C0F6086AE9464A23A2B787660302DFE7.png HTTP/1.1\r\nHost: ossimg.hitv.com\r\nContent-Length: 0\r\nConnection: Keep-Alive\r\nAccept-Encoding: gzip, deflate\r\nAccept-Language: zh-CN,en,*\r\nUser-Agent: Mozilla/5.0\r\n\r\n'
-[proxy:]内网客户机 192.168.4.10:53641
-    明文为：b'GET /53/2308141637466a72ec5a5c0a40e760638678c43dbd47/KGzg4Y0.png HTTP/1.1\r\nHost: fugc.hitv.com\r\nContent-Length: 0\r\nConnection: Keep-Alive\r\nAccept-Encoding: gzip, deflate\r\nAccept-Language: zh-CN,en,*\r\nUser-Agent: Mozilla/5.0\r\n\r\n'
-[proxy:]内网客户机 192.168.4.10:53644
-    明文为：b'GET /platform_oss/C0F6086AE9464A23A2B787660302DFE7.png HTTP/1.1\r\nHost: ossimg.hitv.com\r\nContent-Length: 0\r\nConnection: Keep-Alive\r\nAccept-Encoding: gzip, deflate\r\nAccept-Language: zh-CN,en,*\r\nUser-Agent: Mozilla/5.0\r\n\r\n'

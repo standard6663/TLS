@@ -1,2 +1,0 @@
-[proxy:]内网客户机 192.168.4.10:59717
-    明文为：b'GET /mouse-gesture/config.json HTTP/1.1\r\nHost: edge-consumer-static.azureedge.net\r\nConnection: keep-alive\r\nSec-Fetch-Site: none\r\nSec-Fetch-Mode: no-cors\r\nSec-Fetch-Dest: empty\r\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0\r\nAccept-Encoding: gzip, deflate, br, zstd\r\n\r\n'

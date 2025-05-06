@@ -1,4 +1,0 @@
-[proxy:]内网客户机 192.168.4.10:60884
-    明文为：b'PUT 4 WNS\\CHALLENGE 1044479 163\r\nMS-CV: PJYBMqcci0ekoCoP.4\r\nContext: 27323492e03e5bf3\r\n\r\n<challenge><appId>PROD0120PW!CCV9@</appId><response>d5a0c15b3477ead78049ae42b2240cb7</response></challenge>'
-[proxy:]内网客户机 192.168.4.10:60884
-    明文为：b'BND 5 CON\\WNS 0 197\r\nMS-CV: PJYBMqcci0ekoCoP.5\r\nContext: 62f5e074b5bba379\r\n\r\n<wns><ver>1</ver><client><name>WPN</name><ver>1.0</ver></client><options><pwrmode mode="0"></pwrmode></options><lastMsgId>0</lastMsgId></wns>'

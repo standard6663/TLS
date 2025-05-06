@@ -1,3 +1,0 @@
-[[proxy:]]远端服务器 110.242.70.175:443
-    回复内网客户机 192.168.4.10:57188
-    明文为：b'HTTP/1.1 200 OK\r\nAccess-Control-Allow-Credentials: true\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: no-cache\r\nConnection: keep-alive\r\nContent-Length: 0\r\nContent-Type: image/gif\r\nDate: Thu, 09 Jan 2025 10:06:18 GMT\r\nPragma: no-cache\r\nServer: nginx/1.8.0\r\nTracecode: 03787970100313124106010918\r\n\r\n'

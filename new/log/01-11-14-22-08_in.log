@@ -1,3 +1,0 @@
-[[proxy:]]远端服务器 13.107.246.73:443
-    回复内网客户机 192.168.4.10:60476
-    明文为：b'HTTP/1.1 200 OK\r\nDate: Sat, 11 Jan 2025 06:22:08 GMT\r\nContent-Type: application/json\r\nContent-Length: 101\r\nConnection: keep-alive\r\nLast-Modified: Tue, 24 Oct 2023 08:27:00 GMT\r\nETag: 0x8DBD46AFE482320\r\nx-ms-request-id: 9dfc18f8-901e-0030-656e-520cb8000000\r\nx-ms-version: 2009-09-19\r\nx-ms-lease-status: unlocked\r\nx-ms-blob-type: BlockBlob\r\nx-azure-ref: 20250111T062208Z-r15d4dc76fd488ndhC1SGEyk880000001zt0000000006ydz\r\nx-fd-int-roxy-purgeid: 82128592\r\nX-Cache: TCP_HIT\r\nCache-Control: public, max-age=432000\r\nAccept-Ranges: bytes\r\n\r\n{\r\n    "blocklist": [\r\n        "https://earth.google.com",\r\n        "https://www.figma.com"\r\n    ]\r\n}'

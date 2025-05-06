@@ -1,3 +1,0 @@
-[[proxy:]]远端服务器 39.156.68.81:443
-    回复内网客户机 192.168.4.10:60339
-    明文为：b'HTTP/1.1 304 Not Modified\r\nCache-Control: no-cache\r\nConnection: keep-alive\r\nDate: Sat, 11 Jan 2025 06:18:32 GMT\r\nEtag: 197434632356535090619680724\r\nKeep-Alive: timeout=60\r\nSet-Cookie: ZFY=m58DeuRha9rm2UKk5Uj6sbui4TAg99VkAcZPq8NkgqE:C; domain=baidu.com; Expires=Sun, 11 Jan 2026 06:18:32 GMT; path=/; Secure; SameSite=None\r\n\r\n'

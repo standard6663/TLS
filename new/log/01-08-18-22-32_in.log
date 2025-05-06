@@ -1,9 +1,0 @@
-[[proxy:]]远端服务器 182.61.200.6:443
-    回复内网客户机 192.168.4.10:53583
-    明文为：b'HTTP/1.1 200 OK\r\nAccess-Control-Allow-Credentials: true\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: no-cache\r\nConnection: keep-alive\r\nContent-Length: 0\r\nContent-Type: image/gif\r\nDate: Wed, 08 Jan 2025 10:22:31 GMT\r\nPragma: no-cache\r\nServer: nginx/1.8.0\r\nSet-Cookie: BAIDUID_BFESS=DEA12DC0C003E5E6574FCBD8D4934738:FG=1; Path=/; Domain=baidu.com; Expires=Thu, 08 Jan 2026 10:22:31 GMT; Max-Age=31536000; Secure; SameSite=None\r\nTracecode: 13519869290334881802010818\r\n\r\n'
-[[proxy:]]远端服务器 182.61.200.239:443
-    回复内网客户机 192.168.4.10:53581
-    明文为：b'HTTP/1.1 200 OK\r\nAccess-Control-Allow-Credentials: true\r\nAccess-Control-Allow-Headers: Content-Type\r\nAccess-Control-Allow-Methods: POST, GET\r\nAccess-Control-Allow-Origin: https://www.baidu.com\r\nContent-Length: 44\r\nContent-Type: application/json; charset=utf-8\r\nDate: Wed, 08 Jan 2025 10:22:31 GMT\r\nX-Bfe-Svbbrers: MjIyLjIwLjE5My4zNw==,1.0\r\n\r\n'
-[[proxy:]]远端服务器 182.61.200.239:443
-    回复内网客户机 192.168.4.10:53581
-    明文为：b'{"error":"0","logid":"11428560483227218033"}'

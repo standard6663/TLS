@@ -1,2 +1,0 @@
-[proxy:]内网客户机 192.168.4.10:60517
-    明文为：b'GET /config/v1/ODSP_Sync_Client/24.226.1110.0004?UpdateRing=Prod&OS=Win&OSVer=10.0.22631&OSSku=48&accountType=Consumer&clientid=8b1cd8a7-f672-e1e5-b91f-26cc07f47fdd&userid=f87cc25b0c026b30 HTTP/1.1\r\nConnection: Keep-Alive\r\nIf-None-Match: "v27ZYEk0PiO8kcMpuVnLpiwx4LUIQkWg9lnOnYPnuMg="\r\nUser-Agent: OneDrive-24.226.1110.0004\r\nHost: ecs.office.com\r\n\r\n'

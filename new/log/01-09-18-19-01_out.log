@@ -1,4 +1,0 @@
-[proxy:]内网客户机 192.168.4.10:57870
-    明文为：b'GET /pc/update?platform=mgdeskpet&source=mgwp&appVersion=3.1.4&webVersion=3.1.4 HTTP/1.1\r\nConnection: Keep-Alive\r\nAccept: */*\r\nAccept-Language: zh-CN,zh;q=0.9\r\nUser-Agent: Microsoft Windows 10.22631x64 imgotv-pcclient-2.3.11_1.4.0\r\nHost: pcconf.api.mgtv.com\r\n\r\n'
-[proxy:]内网客户机 192.168.4.10:57869
-    明文为：b'GET /pc/update?platform=mgbzwin32&source=kb&appVersion=2.3.11&webVersion=1.4.0 HTTP/1.1\r\nConnection: Keep-Alive\r\nAccept: */*\r\nAccept-Language: zh-CN,zh;q=0.9\r\nUser-Agent: Microsoft Windows 10.22631x64 imgotv-pcclient-2.3.11_1.4.0\r\nHost: pcconf.api.mgtv.com\r\n\r\n'

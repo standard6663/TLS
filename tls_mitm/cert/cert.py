@@ -1,0 +1,398 @@
+import subprocess
+import os
+from cryptography import x509
+from cryptography.x509.oid import NameOID
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.backends import default_backend
+import datetime
+from ..utils.logger import create_logger  
+
+# 初始化日志管理器
+log_manager = create_logger(__name__)
+
+# 生成二级证书模块
+
+def load_root_ca(root_key_path, root_cert_path):
+    """
+    加载根证书和私钥
+
+    :param root_key_path: 根私钥文件路径
+    :param root_cert_path: 根证书文件（格式为.crt）路径
+    :return: 根私钥和根证书对象
+    """
+    # 加载根私钥
+    with open(root_key_path, "rb") as key_file:
+        root_private_key = serialization.load_pem_private_key(
+            key_file.read(),
+            password=None,
+            backend=default_backend()
+        )
+
+    # 加载根证书
+    with open(root_cert_path, "rb") as cert_file:
+        root_cert = x509.load_pem_x509_certificate(
+            cert_file.read(),
+            backend=default_backend()
+        )
+
+    return root_private_key, root_cert
+
+
+def generate_private_key():
+    """
+    生成二级 CA 私钥
+
+    :return: 生成的 RSA 私钥对象
+    """
+    return rsa.generate_private_key(
+        public_exponent=65537,
+        key_size=2048,
+        backend=default_backend()
+    )
+
+
+def create_intermediate_csr(private_key, common_name="Example Intermediate CA"):
+    """
+    创建二级 CA 的证书签名请求（CSR）
+
+    :param private_key: 二级 CA 的私钥，是一个 PrivateKey 对象
+    :param common_name: 二级 CA 的常用名称（默认值为 "Example Intermediate CA"）
+    :return: 证书签名请求（CSR）
+    """
+    # 二级 CA 主题信息
+    intermediate_subject = x509.Name([
+        x509.NameAttribute(NameOID.COUNTRY_NAME, u"CN"),
+        x509.NameAttribute(NameOID.STATE_OR_PROVINCE_NAME, u"Shanghai"),
+        x509.NameAttribute(NameOID.LOCALITY_NAME, u"Shanghai"),
+        x509.NameAttribute(NameOID.ORGANIZATION_NAME, u"Example Organization"),
+        x509.NameAttribute(NameOID.COMMON_NAME, common_name),
+    ])
+
+    # 创建证书签名请求（CSR）
+    csr = x509.CertificateSigningRequestBuilder().subject_name(
+        intermediate_subject
+    ).sign(private_key, hashes.SHA256(), default_backend())
+
+    return csr
+
+
+def sign_intermediate_ca(csr, root_private_key, root_cert, validity_days=365 * 5):
+    """
+    使用根证书签发二级 CA 证书
+
+    :param csr: 证书签名请求（CSR）
+    :param root_private_key: 根私钥对象
+    :param root_cert: 根证书对象
+    :param validity_days: 证书有效期（天）
+    :return: 生成的二级 CA 证书对象
+    """
+    # 定义证书有效期
+    validity_start = datetime.datetime.now(datetime.UTC)
+    validity_end = validity_start + datetime.timedelta(days=validity_days)
+
+    # 生成二级 CA 证书
+    intermediate_cert = (
+        x509.CertificateBuilder()
+        .subject_name(csr.subject)
+        .issuer_name(root_cert.subject)  # 由根证书签名
+        .public_key(csr.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(validity_start)
+        .not_valid_after(validity_end)
+        .add_extension(
+            x509.BasicConstraints(ca=True, path_length=0),  # 标识为 CA 证书
+            critical=True,
+        )
+        .sign(root_private_key, hashes.SHA256(), default_backend())
+    )
+
+    return intermediate_cert
+
+
+def save_cert_and_key(cert, private_key, cert_path, key_path):
+    """
+    将证书和私钥保存到文件
+
+    :param cert: 证书对象
+    :param private_key: 私钥对象
+    :param cert_path: 证书文件路径
+    :param key_path: 私钥文件路径
+    """
+    # 保存证书
+    with open(cert_path, "wb") as cert_file:
+        cert_file.write(cert.public_bytes(serialization.Encoding.PEM))
+
+    # 保存私钥
+    with open(key_path, "wb") as key_file:
+        key_file.write(private_key.private_bytes(
+            encoding=serialization.Encoding.PEM,
+            format=serialization.PrivateFormat.TraditionalOpenSSL,
+            encryption_algorithm=serialization.NoEncryption()
+        ))
+
+
+def gen_intermediate_ca():
+    """
+    生成二级证书（格式为.crt）并保存
+
+    该函数会加载根证书和根私钥，生成二级 CA 私钥和证书，并将其保存到指定路径。
+    """
+    # 根证书和私钥文件路径
+
+    #root_key_path = "./certs/root_ca.key"
+    current_dir = os.getcwd()
+    root_key_path = os.path.join(current_dir, 'certs', 'root_ca.key')
+    absolute_path = os.path.abspath(root_key_path)
+    print(f"绝对路径: {absolute_path}")
+    root_cert_path = "./certs/root_ca.crt"
+    intermediate_key_path = "./certs/intermediate_ca.key"
+    intermediate_cert_path = "./certs/intermediate_ca.crt"
+
+    # # 如果二级证书和私钥已存在，跳过生成过程
+    # if os.path.exists(intermediate_cert_path) and os.path.exists(intermediate_key_path):
+    #     log_manager.debug("二级 CA 证书和私钥已经存在，跳过生成过程。")
+    #     return
+
+    # 加载根证书和根私钥
+    root_private_key, root_cert = load_root_ca(root_key_path, root_cert_path)
+
+    # 生成二级 CA 私钥
+    intermediate_private_key = generate_private_key()
+
+    # 创建二级 CA 的证书签名请求（CSR）
+    intermediate_csr = create_intermediate_csr(intermediate_private_key)
+
+    # 签发二级 CA 证书
+    intermediate_cert = sign_intermediate_ca(
+        intermediate_csr, root_private_key, root_cert)
+
+    # 保存生成的二级 CA 证书和私钥
+    save_cert_and_key(intermediate_cert, intermediate_private_key,
+                      intermediate_cert_path, intermediate_key_path)
+    log_manager.debug("二级 CA 证书和私钥已生成并保存！")
+
+
+# 伪造证书模块
+
+
+def load_intermediate_ca(intermediate_key_path, intermediate_cert_path):
+    """
+    加载二级 CA 私钥和证书
+
+    :param intermediate_key_path: 二级 CA 私钥路径
+    :param intermediate_cert_path: 二级 CA 证书（格式为.crt）路径
+    :return: 二级 CA 私钥和证书对象
+    """
+    with open(intermediate_key_path, "rb") as key_file:
+        keyf = key_file.read()
+    with open(intermediate_cert_path, "rb") as cert_file:
+        certf = cert_file.read()
+
+    intermediate_private_key = serialization.load_pem_private_key(
+        keyf,
+        password=None,
+        backend=default_backend()
+    )
+    intermediate_cert = x509.load_pem_x509_certificate(
+        certf,
+        backend=default_backend()
+    )
+
+    return intermediate_private_key, intermediate_cert
+
+
+def generate_website_private_key(output_key_path):
+    """
+    生成网站私钥，如果私钥已存在则加载现有私钥
+
+    :param output_key_path: 网站私钥保存路径
+    :return: 网站私钥对象
+    """
+    if os.path.exists(output_key_path):
+        log_manager.debug("网站私钥已经存在，加载现有私钥。")
+        with open(output_key_path, 'rb') as key_file:
+            private_key = serialization.load_pem_private_key(
+                key_file.read(),
+                password=None,
+                backend=default_backend()
+            )
+        return private_key
+
+    private_key = rsa.generate_private_key(
+        public_exponent=65537,
+        key_size=2048,
+        backend=default_backend()
+    )
+    return private_key
+
+
+def extract_cert_fields(source_cert_path, intermediate_cert_path):
+    """
+    从源证书和二级证书中提取字段
+
+    :param source_cert_path: 源证书（格式为.crt）路径
+    :param intermediate_cert_path: 二级证书(格式为.crt)路径
+    :return: 提取的证书字段（主题、颁发者、有效期等）
+    """
+    with open(source_cert_path, "rb") as cert_file:
+        source_cert = x509.load_pem_x509_certificate(
+            cert_file.read(), default_backend())
+
+    with open(intermediate_cert_path, "rb") as inter_cert_file:
+        intermediate_cert = x509.load_pem_x509_certificate(
+            inter_cert_file.read(), backend=default_backend())
+
+    subject = source_cert.subject
+    issuer = intermediate_cert.subject
+    validity_start = source_cert.not_valid_before
+    validity_end = source_cert.not_valid_after
+    extensions = source_cert.extensions
+
+    return subject, issuer, validity_start, validity_end, extensions
+
+
+def sign_website_cert_with_custom_fields(subject, issuer, validity_start, validity_end, extensions,
+                                         public_key, intermediate_private_key):
+    """
+    使用二级 CA 签发网站证书，替换证书字段
+
+    :param subject: 证书主题
+    :param issuer: 证书颁发者
+    :param validity_start: 证书有效期开始时间
+    :param validity_end: 证书有效期结束时间
+    :param extensions: 扩展字段
+    :param public_key: 网站公钥
+    :param intermediate_private_key: 二级 CA 私钥
+    :return: 签发后的证书对象
+    """
+    website_cert = (
+        x509.CertificateBuilder()
+        .subject_name(subject)
+        .issuer_name(issuer)
+        .public_key(public_key)
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(validity_start)
+        .not_valid_after(validity_end)
+    )
+
+    for ext in extensions:
+        website_cert = website_cert.add_extension(
+            ext.value, critical=ext.critical)
+
+    signed_cert = website_cert.sign(
+        intermediate_private_key, hashes.SHA256(), default_backend())
+
+    return signed_cert
+
+
+def save_cert_and_key_fake(cert, private_key, cert_pem_path, key_path, cert_der_path):
+    """
+    保存生成的网站证书和私钥，同时保存为 PEM 和 DER 格式
+
+    :param cert: 证书对象
+    :param private_key: 私钥对象
+    :param cert_pem_path: PEM 格式证书保存路径
+    :param key_path: 私钥文件保存路径
+    :param cert_der_path: DER 格式证书保存路径
+    """
+    with open(cert_pem_path, "wb") as cert_file:
+        cert_file.write(cert.public_bytes(serialization.Encoding.PEM))
+
+    with open(cert_der_path, "wb") as cert_file:
+        cert_file.write(cert.public_bytes(serialization.Encoding.DER))
+
+    with open(key_path, "wb") as key_file:
+        key_file.write(private_key.private_bytes(
+            encoding=serialization.Encoding.PEM,
+            format=serialization.PrivateFormat.TraditionalOpenSSL,
+            encryption_algorithm=serialization.NoEncryption()
+        ))
+
+
+def delete_files(file_paths):
+    """
+    删除指定路径的文件
+
+    :param file_paths: 文件路径的列表
+    """
+    for file_path in file_paths:
+        if os.path.exists(file_path):
+            try:
+                os.remove(file_path)
+                log_manager.debug(f"文件 {file_path} 已删除。")
+            except Exception as e:
+                log_manager.debug(f"删除文件 {file_path} 时发生错误: {e}")
+        else:
+            log_manager.debug(f"文件 {file_path} 不存在。")
+
+
+def gen_fake_cert(sni, intermediate_private_key, intermediate_cert, website_private_key):
+    """
+    生成伪造的网站证书
+
+    :param sni: SNI（服务器名称指示符）
+    :param intermediate_private_key: 二级 CA 私钥对象
+    :param intermediate_cert: 二级证书对象
+    :param website_private_key: 网站私钥对象
+    :return: 伪造证书（格式为.der）路径
+    """
+    # 文件路径
+    source_cert_path = f"./certs/original_certs/{sni}_original_cert.crt"
+    intermediate_key_path = "./certs/intermediate_ca.key"
+    intermediate_cert_path = "./certs/intermediate_ca.crt"
+    output_cert_pem_path = f"./certs/{sni}_website_cert.crt"
+    output_cert_der_path = f"./certs/{sni}_cert.der"
+    output_key_path = "./certs/website_private.key"
+
+    # 从第一段代码获取的证书提取字段
+    subject, issuer, validity_start, validity_end, extensions = extract_cert_fields(
+        source_cert_path, intermediate_cert_path)
+
+    # 使用二级 CA 签发网站证书
+    website_cert = sign_website_cert_with_custom_fields(
+        subject, issuer, validity_start, validity_end, extensions,
+        website_private_key.public_key(), intermediate_private_key
+    )
+
+    # 保存新证书和私钥，同时保存为 DER 格式
+    save_cert_and_key_fake(website_cert, website_private_key,
+                           output_cert_pem_path, output_key_path, output_cert_der_path)
+
+    # 删除临时文件
+    file_paths_to_delete = [f"./certs/{sni}_website_cert.crt"]
+    delete_files(file_paths_to_delete)
+
+    log_manager.debug("[##] 新网站证书（PEM 和 DER 格式）以及私钥已生成并保存！")
+    return output_cert_der_path
+
+
+def fake_cert(SNI):
+    """
+    伪造证书并返回证书路径
+
+    :param SNI: 目标服务器的 SNI（服务器名称指示符）
+    :return: 伪造的证书（格式为.der）路径
+    """
+    source_cert_path = f"./certs/original_certs/{SNI}_original_cert.crt"
+    process = subprocess.Popen(
+        ['python3', 'certmodule_get.py', SNI, source_cert_path])
+
+    gen_intermediate_ca()  # 生成二级证书
+    intermediate_key_path = "./certs/intermediate_ca.key"
+    intermediate_cert_path = "./certs/intermediate_ca.crt"
+    intermediate_private_key, intermediate_cert = load_intermediate_ca(
+        intermediate_key_path, intermediate_cert_path)
+
+    website_private_key = generate_website_private_key(
+        "./certs/website_private.key")
+    process.wait()
+
+    try:
+        output_cert_der_path = gen_fake_cert(
+            SNI, intermediate_private_key, intermediate_cert, website_private_key)
+    except:
+        log_manager.debug(f"[X] 无法生成证书: {SNI}")
+        return None
+
+    return output_cert_der_path

@@ -1,0 +1,11 @@
+LOG_DIR: log_file
+NETWORK:
+  DST_PORT: '443'
+  EXTERNAL_IP: 192.168.0.112
+  EXTERNAL_NIC: enp10s0
+  FILTER_RULE: tcp and src net 192.168.4.0/24
+  INSIDE_IP: 192.168.4.1
+  NET_BRIDGE: br0
+log:
+  file: stdout
+  level: info

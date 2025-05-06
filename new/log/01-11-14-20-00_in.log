@@ -1,6 +1,0 @@
-[[proxy:]]远端服务器 20.198.162.76:443
-    回复内网客户机 192.168.4.10:60388
-    明文为：b'ATH 2 CON 50\r\nContext: 7de7\r\nMS-CV: r98/P+v35U+RlAwTGf4IIw.0\r\n\r\n'
-[[proxy:]]远端服务器 20.198.162.76:443
-    回复内网客户机 192.168.4.10:60388
-    明文为：b'BND 3 CON 126\r\nContext: 7de7\r\nMS-CV: 0jhguluR50aH8V5gt93Zjg.0\r\n\r\n<wns-response><ver>1</ver><nonce>33009484014035368381</nonce></wns-response>'

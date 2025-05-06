@@ -1,3 +1,0 @@
-[[proxy:]]远端服务器 182.61.200.6:443
-    回复内网客户机 192.168.4.10:52971
-    明文为：b'HTTP/1.1 200 OK\r\nAccept-Ranges: bytes\r\nCache-Control: max-age=315360000\r\nConnection: keep-alive\r\nContent-Length: 0\r\nContent-Type: image/gif\r\nDate: Wed, 08 Jan 2025 09:53:57 GMT\r\nEtag: "6614bbef-0"\r\nExpires: Sat, 06 Jan 2035 09:53:57 GMT\r\nLast-Modified: Tue, 09 Apr 2024 03:54:23 GMT\r\nServer: Apache 2.0\r\nSet-Cookie: BDORZ=B490B5EBF6F3CD402E515D22BCDA1598; max-age=86400; domain=.baidu.com; path=/\r\n\r\n'

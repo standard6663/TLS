@@ -1,6 +1,0 @@
-[[proxy:]]远端服务器 20.189.173.9:443
-    回复内网客户机 192.168.4.10:51803
-    明文为：b'HTTP/1.1 100 Continue\r\n\r\n'
-[[proxy:]]远端服务器 20.189.173.9:443
-    回复内网客户机 192.168.4.10:51803
-    明文为：b'HTTP/1.1 200 OK\r\nContent-Length: 9\r\nContent-Type: application/json\r\nServer: Microsoft-HTTPAPI/2.0\r\nStrict-Transport-Security: max-age=31536000\r\ntime-delta-millis: 1422\r\nAccess-Control-Allow-Headers: time-delta-millis\r\nAccess-Control-Allow-Methods: POST\r\nAccess-Control-Allow-Credentials: true\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Expose-Headers: time-delta-millis\r\nDate: Tue, 07 Jan 2025 02:03:37 GMT\r\n\r\n{"acc":2}'

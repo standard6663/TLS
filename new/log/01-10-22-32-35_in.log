@@ -1,3 +1,0 @@
-[[proxy:]]远端服务器 20.197.71.89:443
-    回复内网客户机 192.168.4.10:55199
-    明文为：b'CNT 1 CON 225\r\nContext: 28bd\r\nMS-CV: fiwbKGtsXUyMza3bL9wSEg.0\r\n\r\n<connect-response><ver>1</ver><session><id>Mtp1.528/36680.b0836329-e5af-58dd-eba4-ccc6f341c35b</id><timeout>2000</timeout></session><qostest>false</qostest></connect-response>'

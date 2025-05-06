@@ -1,6 +1,0 @@
-[[proxy:]]远端服务器 182.61.244.247:443
-    回复内网客户机 192.168.4.10:60999
-    明文为：b'HTTP/1.1 200 OK\r\nAccess-Control-Allow-Credentials: true\r\nAccess-Control-Allow-Headers: Content-Type\r\nAccess-Control-Allow-Methods: POST, GET\r\nAccess-Control-Allow-Origin: https://baijiahao.baidu.com\r\nContent-Length: 83\r\nContent-Type: application/json; charset=utf-8\r\nDate: Wed, 08 Jan 2025 15:37:33 GMT\r\nTracecode: 10546529282455547914010811\r\n\r\n'
-[[proxy:]]远端服务器 182.61.244.247:443
-    回复内网客户机 192.168.4.10:60999
-    明文为：b'{"errno":0,"errmsg":"ok","data":{"log_id":"1054652928","action_rule":{"pos_3":[]}}}'

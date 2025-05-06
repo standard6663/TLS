@@ -1,3 +1,0 @@
-[[proxy:]]远端服务器 185.199.108.153:443
-    回复内网客户机 192.168.4.10:57352
-    明文为：b'HTTP/1.1 304 Not Modified\r\nConnection: keep-alive\r\nDate: Tue, 07 Jan 2025 13:46:40 GMT\r\nVia: 1.1 varnish\r\nCache-Control: max-age=600\r\nETag: "6408bcec-fb"\r\nExpires: Tue, 07 Jan 2025 12:57:05 GMT\r\nAge: 542\r\nX-Served-By: cache-bur-kbur8200051-BUR\r\nX-Cache: HIT\r\nX-Cache-Hits: 20\r\nX-Timer: S1736257600.104190,VS0,VE0\r\nVary: Accept-Encoding\r\nX-Fastly-Request-ID: 52ebf14dc529e46be25c0c8e7ecf6efaae9ca372\r\n\r\n'

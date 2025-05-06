@@ -1,6 +1,0 @@
-[[proxy:]]远端服务器 20.198.162.76:443
-    回复内网客户机 192.168.4.10:59680
-    明文为：b'ATH 2 CON 50\r\nContext: 7371\r\nMS-CV: YCASE821EUW9y3ia5e9evQ.0\r\n\r\n'
-[[proxy:]]远端服务器 20.198.162.76:443
-    回复内网客户机 192.168.4.10:59680
-    明文为：b'BND 3 CON 126\r\nContext: 7371\r\nMS-CV: 5S+5mniVMEqiwKdxWP3saQ.0\r\n\r\n<wns-response><ver>1</ver><nonce>17546364721059738658</nonce></wns-response>'

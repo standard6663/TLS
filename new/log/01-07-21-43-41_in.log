@@ -1,3 +1,0 @@
-[[proxy:]]远端服务器 52.178.17.2:443
-    回复内网客户机 192.168.4.10:57113
-    明文为：b'HTTP/1.1 200 OK\r\nCache-Control: public, 3600\r\nContent-Length: 0\r\nServer: Microsoft-HTTPAPI/2.0\r\nStrict-Transport-Security: max-age=31536000\r\nAccess-Control-Allow-Credentials: true\r\nAccess-Control-Allow-Headers: AuthMsaDeviceTicket,AuthXToken,Content-Encoding,Content-Type,Cache-Control,Client-Id,SDK-Name,sdk-version,apikey,x-apikey,client-version,upload-time,time-delta-to-apply-millis,client-time-epoch-millis,persistence-mode,reliability-mode,NoResponseBody\r\nAccess-Control-Max-Age: 3600\r\nAccess-Control-Allow-Origin: https://ntp.msn.cn\r\nDate: Tue, 07 Jan 2025 13:43:41 GMT\r\n\r\n'

@@ -1,3 +1,0 @@
-[[proxy:]]远端服务器 118.212.230.38:443
-    回复内网客户机 192.168.4.10:60879
-    明文为：b'HTTP/1.1 304 Not Modified\r\nServer: JSP3/2.0.14\r\nDate: Wed, 08 Jan 2025 15:34:33 GMT\r\nContent-Type: text/javascript; charset=utf-8\r\nConnection: keep-alive\r\nExpires: Tue, 07 Jan 2025 20:53:17 GMT\r\nLast-Modified: Tue, 07 Jan 2025 07:40:12 GMT\r\nCache-Control: max-age=3600\r\nContent-Encoding: gzip\r\nAge: 70876\r\nAccept-Ranges: bytes\r\nOhc-Global-Saved-Time: Tue, 07 Jan 2025 19:53:17 GMT\r\nOhc-Cache-HIT: nc7ct52 [2], cdix84 [1]\r\nOhc-File-Size: 26073\r\nX-Cache-Status: HIT\r\n\r\n'

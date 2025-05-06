@@ -1,6 +1,0 @@
-[[proxy:]]远端服务器 103.211.221.214:443
-    回复内网客户机 192.168.4.10:57175
-    明文为：b'HTTP/1.1 200 OK\r\nContent-Length: 40\r\nContent-Type: application/javascript\r\nDate: Thu, 09 Jan 2025 10:07:01 GMT\r\nServer: gcs\r\nStrict-Transport-Security: max-age=31536000\r\n\r\n'
-[[proxy:]]远端服务器 103.211.221.214:443
-    回复内网客户机 192.168.4.10:57175
-    明文为：b'tangram_guid_1736417150789({"errno":1})\n'

@@ -1,6 +1,0 @@
-[proxy:]内网客户机 192.168.4.10:59664
-    明文为：b'GET /v2/recommended/wallpaper/list?wallpaperId=&pageSize=100&pageNo=1&useRankList=1&screenSaver=1&did=31e29880-6921-4138-9356-236787671772-win32&src=mgwp&appVersion=2.3.11_1.4.0&osVersion=10.0.22631&osType=pcclient&abroad=0&device=&ticket= HTTP/1.1\r\nHost: hb-wallpaper.api.mgtv.com\r\nContent-Length: 0\r\nConnection: Keep-Alive\r\nAccept-Encoding: gzip, deflate\r\nAccept-Language: zh-CN,en,*\r\nUser-Agent: Mozilla/5.0\r\n\r\n'
-[proxy:]内网客户机 192.168.4.10:59664
-    明文为：b'GET /v2/recommended/wallpaper/list?wallpaperId=&pageSize=100&pageNo=1&useRankList=1&screenSaver=1&did=31e29880-6921-4138-9356-236787671772-win32&src=mgwp&appVersion=2.3.11_1.4.0&osVersion=10.0.22631&osType=pcclient&abroad=0&device=&ticket= HTTP/1.1\r\nHost: hb-wallpaper.api.mgtv.com\r\nContent-Length: 0\r\nConnection: Keep-Alive\r\nAccept-Encoding: gzip, deflate\r\nAccept-Language: zh-CN,en,*\r\nUser-Agent: Mozilla/5.0\r\n\r\n'
-[proxy:]内网客户机 192.168.4.10:59667
-    明文为：b'GET /platform_oss/7E150D1B87B14A75B8C34EC688608396.jpg HTTP/1.1\r\nHost: ossimg.hitv.com\r\nContent-Length: 0\r\nConnection: Keep-Alive\r\nAccept-Encoding: gzip, deflate\r\nAccept-Language: zh-CN,en,*\r\nUser-Agent: Mozilla/5.0\r\n\r\n'

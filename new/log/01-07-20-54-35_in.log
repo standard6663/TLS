@@ -1,9 +1,0 @@
-[[proxy:]]远端服务器 8.140.194.37:443
-    回复内网客户机 192.168.4.10:54869
-    明文为：b'HTTP/1.1 200 \r\nDate: Tue, 07 Jan 2025 12:54:35 GMT\r\nContent-Type: application/json;charset=UTF-8\r\nTransfer-Encoding: chunked\r\nConnection: keep-alive\r\nVary: Accept-Encoding\r\nX-Request-ID: b9b07e301f1a4c0dbe443879d48a8e55\r\nX-Protected-By: SECOPS\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Credentials: true\r\nAccess-Control-Allow-Methods: PUT, GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: DNT,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization\r\nAccess-Control-Max-Age: 1728000\r\nContent-Encoding: gzip\r\n\r\n74\r\n\x1f\x8b\x08\x00\x00\x00\x00\x00\x04\x03\xaaVJ\xceOIU\xb22\xd0Q\xca-NW\xb2Rz\xd61\xe1i\xd7|%\x1d\xa5\x94\xc4\x92D%\xabj\xa5\xa2\xd4\xe4\xfc\xa2\x94b%\xab\xe8X\x1d\xa5\x92\xfc\x92\xc4\x1c\xb0\xea\xe2\xcc*\xa06C\x03\xa0\xc6\xe4\xd2\xa2\xa2\xd4\xbc\x12 OG\xa985\xb1(9\xc39\xbf\x14\xc4/)*M\xd5Q*HLO\x05j7\xa8\xad\x05\x00\x00\x00\xff\xff\r\n'
-[[proxy:]]远端服务器 8.140.194.37:443
-    回复内网客户机 192.168.4.10:54869
-    明文为：b'a\r\n\x03\x00~_\xc3tm\x00\x00\x00\r\n'
-[[proxy:]]远端服务器 8.140.194.37:443
-    回复内网客户机 192.168.4.10:54869
-    明文为：b'0\r\n\r\n'

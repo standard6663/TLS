@@ -1,6 +1,0 @@
-[[proxy:]]远端服务器 20.198.162.78:443
-    回复内网客户机 192.168.4.10:62813
-    明文为：b'BND 3 CON 134\r\nContext: db56547bdd8e614c\r\nMS-CV: VneEYk5Wqky4Sf4K.3.0\r\n\r\n<wns-response><ver>1</ver><nonce>79363654671150904866</nonce></wns-response>'
-[[proxy:]]远端服务器 20.198.162.76:443
-    回复内网客户机 192.168.4.10:62795
-    明文为：b'OUT 0 CON 107\r\nMS-CV: fXpjiN25xEy8qmHbaFDg5A.1\r\n\r\n<out><reason>Roaming</reason><retryinterval>600000</retryinterval></out>'

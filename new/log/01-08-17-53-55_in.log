@@ -1,6 +1,0 @@
-[[proxy:]]远端服务器 182.61.200.239:443
-    回复内网客户机 192.168.4.10:53029
-    明文为：b'HTTP/1.1 200 OK\r\nAccess-Control-Allow-Credentials: true\r\nAccess-Control-Allow-Headers: Content-Type\r\nAccess-Control-Allow-Methods: POST, GET\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: 43\r\nContent-Type: application/json; charset=utf-8\r\nDate: Wed, 08 Jan 2025 09:53:55 GMT\r\nX-Bfe-Svbbrers: MjIyLjIwLjE5My4zNw==,1.0\r\n\r\n'
-[[proxy:]]远端服务器 182.61.200.239:443
-    回复内网客户机 192.168.4.10:53029
-    明文为：b'{"error":"0","logid":"8200470634661313696"}'

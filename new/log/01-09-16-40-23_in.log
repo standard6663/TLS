@@ -1,3 +1,0 @@
-[[proxy:]]远端服务器 13.107.246.73:443
-    回复内网客户机 192.168.4.10:55095
-    明文为：b'HTTP/1.1 304 Not Modified\r\nDate: Thu, 09 Jan 2025 08:40:23 GMT\r\nConnection: keep-alive\r\nCache-Control: max-age=3600\r\nLast-Modified: Wed, 04 Dec 2024 23:26:27 GMT\r\nETag: 0x8DD14BB139FAA2B\r\nx-ms-request-id: 59d9e598-601e-004e-67d8-4fa005000000\r\nx-ms-version: 2009-09-19\r\nx-ms-lease-status: unlocked\r\nx-ms-blob-type: BlockBlob\r\nx-azure-ref: 20250109T084023Z-1764d998495kls2hhC1SG1unb40000001x70000000009g48\r\nx-fd-int-roxy-purgeid: 27928992\r\nX-Cache: TCP_HIT\r\nVary: Origin\r\nCross-Origin-Resource-Policy: cross-origin\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET\r\n\r\n'

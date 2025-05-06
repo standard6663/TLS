@@ -1,6 +1,0 @@
-[[proxy:]]远端服务器 153.3.238.102:443
-    回复内网客户机 192.168.4.10:57098
-    明文为：b'HTTP/1.1 200 OK\r\nCache-Control: private, no-cache, no-store, proxy-revalidate, no-transform\r\nContent-Encoding: gzip\r\nContent-Length: 54\r\nContent-Type: text/plain\r\nPragma: no-cache\r\nServer: bfe\r\nDate: Thu, 09 Jan 2025 10:04:28 GMT\r\n\r\n\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\xffrJ\xccL)\xf5())(\xd6KN\xcc\xc9IJL\xce.\xd6\xa8V*V\xb22\xa8\xd5\xe4\x02\x04\x00\x00\xff\xff\x02\xfa\xa3l\x1e\x00\x00\x00'
-[[proxy:]]远端服务器 153.3.238.102:443
-    回复内网客户机 192.168.4.10:57091
-    明文为：b'HTTP/1.1 200 OK\r\nContent-Length: 346\r\nContent-Type: text/plain; charset=UTF-8\r\nDate: Thu, 09 Jan 2025 10:04:28 GMT\r\n\r\n{"q":"","p":false,"bs":"","csor":"0","err_no":0,"errmsg":"","g":[{"type":"his_normal","sa":"h_1","q":"\xe5\x9c\xa8\xe9\x81\xb5\xe8\xa7\x84\xe5\xae\x88\xe7\xba\xaa\xe4\xb8\xad\xe6\x94\xb9\xe9\x9d\xa9\xe5\x88\x9b\xe6\x96\xb0\xe3\x80\x81\xe5\xb9\xb2\xe4\xba\x8b\xe5\x88\x9b\xe4\xb8\x9a"},{"type":"his_normal","sa":"h_2","q":"11123"},{"type":"his_normal","sa":"h_3","q":"12306\xe5\xae\x98\xe7\xbd\x91\xe7\x99\xbb\xe5\xbd\x95"},{"type":"his_normal","sa":"h_4","q":"12306\xe7\xbd\x91\xe4\xb8\x8a\xe8\xae\xa2\xe7\xa5\xa8\xe5\xae\x98\xe7\xbd\x91"}],"queryid":"0x19566590dfbe4b6"}'

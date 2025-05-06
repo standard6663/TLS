@@ -1,6 +1,0 @@
-[[proxy:]]远端服务器 23.216.77.137:443
-    回复内网客户机 192.168.4.10:53308
-    明文为：b'HTTP/1.1 504 Gateway Time-out\r\nServer: AkamaiGHost\r\nMime-Version: 1.0\r\nContent-Type: text/html\r\nContent-Length: 280\r\nExpires: Sat, 11 Jan 2025 11:21:01 GMT\r\nDate: Sat, 11 Jan 2025 11:21:01 GMT\r\nConnection: keep-alive\r\nPMUSER_FORMAT_QS: \r\nX-CDN-TraceId: 0.896f1002.1736594400.133617df\r\nAccess-Control-Allow-Headers: *\r\nAccess-Control-Allow-Credentials: false\r\nAccess-Control-Allow-Methods: GET, OPTIONS, POST\r\nAccess-Control-Allow-Origin: *\r\n\r\n<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;97&#46;896f1002&#46;1736594400&#46;133617df\n<P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;97&#46;896f1002&#46;1736594400&#46;133617df</P>\n</BODY></HTML>\n'
-[[proxy:]]远端服务器 60.28.200.196:443
-    回复内网客户机 192.168.4.10:53434
-    明文为：b'HTTP/1.1 200 OK\r\nDate: Sat, 11 Jan 2025 11:21:02 GMT\r\nContent-Type: text/plain\r\nContent-Length: 0\r\nConnection: keep-alive\r\nServer: elb\r\n\r\n'

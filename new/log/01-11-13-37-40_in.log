@@ -1,6 +1,0 @@
-[[proxy:]]远端服务器 95.100.181.132:443
-    回复内网客户机 192.168.4.10:58385
-    明文为：b'HTTP/1.1 304 Not Modified\r\nContent-Type: image/jpeg\r\nLast-Modified: Mon, 23 Dec 2024 11:37:33 GMT\r\nCache-Control: public, max-age=367095\r\nExpires: Wed, 15 Jan 2025 11:35:55 GMT\r\nDate: Sat, 11 Jan 2025 05:37:40 GMT\r\nConnection: keep-alive\r\n\r\n'
-[[proxy:]]远端服务器 202.89.233.96:443
-    回复内网客户机 192.168.4.10:58394
-    明文为：b'HTTP/1.1 200 OK\r\nVary: Origin\r\nStrict-Transport-Security: max-age=31536000; includeSubDomains; preload\r\nAccess-Control-Allow-Origin: https://ntp.msn.cn\r\nAccess-Control-Allow-Credentials: true\r\nAccess-Control-Allow-Headers: cache-control,content-type,x-ms-authcookiename,x-ms-flightid,x-ms-numberline,x-msedge-clientid,x-msedge-market\r\nAccess-Control-Allow-Methods: POST\r\nAccess-Control-Max-Age: 86400\r\nX-Cache: CONFIG_NOCACHE\r\nAccept-CH: Sec-CH-UA-Arch, Sec-CH-UA-Bitness, Sec-CH-UA-Full-Version, Sec-CH-UA-Full-Version-List, Sec-CH-UA-Mobile, Sec-CH-UA-Model, Sec-CH-UA-Platform, Sec-CH-UA-Platform-Version\r\nX-MSEdge-Ref: Ref A: 23FD79C47C4B48B4A8749F9A406DCD02 Ref B: BJ1EDGE1012 Ref C: 2025-01-11T05:37:40Z\r\nDate: Sat, 11 Jan 2025 05:37:40 GMT\r\nContent-Length: 0\r\n\r\n'

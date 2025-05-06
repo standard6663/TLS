@@ -1,6 +1,0 @@
-[[proxy:]]远端服务器 204.79.197.239:443
-    回复内网客户机 192.168.4.10:60499
-    明文为：b'HTTP/1.1 200 OK\r\nCache-Control: max-age=0, no-cache, no-store, must-revalidate\r\nTransfer-Encoding: chunked\r\nContent-Type: text/plain; charset=utf-8\r\nX-Cache: CONFIG_NOCACHE\r\nX-MSEdge-Ref: Ref A: 299DA022DBEB418891B3FD39CF9ED96C Ref B: SIN30EDGE0108 Ref C: 2025-01-11T06:22:47Z\r\nDate: Sat, 11 Jan 2025 06:22:46 GMT\r\n\r\n2a\r\nLogging reliability information successful\r\n'
-[[proxy:]]远端服务器 204.79.197.239:443
-    回复内网客户机 192.168.4.10:60499
-    明文为：b'0\r\n\r\n'

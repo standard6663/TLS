@@ -1,2 +1,0 @@
-[proxy:]内网客户机 192.168.4.10:63011
-    明文为：b'BND 3 CON\\WNS 1044479 197\r\nMS-CV: MhaYWt1I4ESmghgr.3\r\nContext: 3970f04abe8e3483\r\n\r\n<wns><ver>1</ver><client><name>WPN</name><ver>1.0</ver></client><options><pwrmode mode="0"></pwrmode></options><lastMsgId>0</lastMsgId></wns>'

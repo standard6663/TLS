@@ -1,6 +1,0 @@
-[[proxy:]]远端服务器 153.3.237.19:443
-    回复内网客户机 192.168.4.10:57317
-    明文为：b'HTTP/1.1 200 OK\r\nAccess-Control-Allow-Credentials: true\r\nAccess-Control-Allow-Headers: Origin, Host, Content-Type, x-requested-with, X-Custom-Header\r\nAccess-Control-Allow-Methods: POST, GET, OPTIONS, DELETE\r\nAccess-Control-Allow-Origin: https://mbd.baidu.com\r\nAccess-Control-Max-Age: 3600\r\nContent-Length: 2\r\nContent-Type: application/json; charset=utf-8\r\nDate: Tue, 07 Jan 2025 13:46:23 GMT\r\n\r\n'
-[[proxy:]]远端服务器 153.3.237.19:443
-    回复内网客户机 192.168.4.10:57317
-    明文为：b'""'

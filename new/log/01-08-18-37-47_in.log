@@ -1,6 +1,0 @@
-[[proxy:]]远端服务器 123.249.11.248:443
-    回复内网客户机 192.168.4.10:53839
-    明文为：b'HTTP/1.1 200 OK\r\nDate: Wed, 08 Jan 2025 10:37:47 GMT\r\nContent-Type: text/plain\r\nContent-Length: 0\r\nConnection: keep-alive\r\nServer: elb\r\n\r\n'
-[[proxy:]]远端服务器 123.249.11.248:443
-    回复内网客户机 192.168.4.10:53838
-    明文为：b'HTTP/1.1 200 OK\r\nDate: Wed, 08 Jan 2025 10:37:47 GMT\r\nContent-Type: text/plain\r\nContent-Length: 0\r\nConnection: keep-alive\r\nServer: elb\r\n\r\n'

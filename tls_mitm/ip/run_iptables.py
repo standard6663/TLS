@@ -1,0 +1,46 @@
+# run_iptables.py
+from ..utils.config import Config,save_default_config
+import subprocess
+import sys
+import os
+
+config = Config()
+
+
+def setup_network_routing():
+    """
+    使用 subprocess 调用 bash 脚本，并将配置项作为参数传递
+
+    :param: 无
+    :return: 无
+    """
+    INSIDE_IP = config.get_deeply(["NETWORK", "INSIDE_IP"])
+    EXTERNAL_IP = config.get_deeply(["NETWORK", "EXTERNAL_IP"])
+    NET_BRIDGE = config.get_deeply(["NETWORK", "NET_BRIDGE"])
+    EXTERNAL_NIC = config.get_deeply(["NETWORK", "EXTERNAL_NIC"])
+    command = [
+        "sudo", "bash", "tls_mitm/scripts/iptables_config.sh",
+        INSIDE_IP, EXTERNAL_IP, NET_BRIDGE, EXTERNAL_NIC
+    ]
+    subprocess.run(command)
+
+
+def setup_middle():
+    """
+    使用 subprocess 调用 bash 脚本，讲流量导给中间人
+
+    :param: 无
+    :return: 无
+    """
+    PROXY_PORT = config.get_deeply(["NETWORK", "PROXY_PORT"])
+    MIDDLE_IP = config.get_deeply(["NETWORK", "MIDDLE_IP"])
+    NETWORK_SEGMENT = config.get_deeply(["NETWORK", "NETWORK_SEGMENT"])
+    command = [
+        "sudo", "bash", "tls_mitm/scripts/iptables_middle.sh",
+        PROXY_PORT, MIDDLE_IP,NETWORK_SEGMENT
+    ]
+    subprocess.run(command)
+
+
+if __name__ == "__main__":
+    setup_network_routing()

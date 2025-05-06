@@ -1,3 +1,0 @@
-[[proxy:]]远端服务器 204.79.197.239:443
-    回复内网客户机 192.168.4.10:51809
-    明文为：b'HTTP/1.1 200 OK\r\nCache-Control: max-age=691200\r\nContent-Length: 20\r\nContent-Type: application/json; charset=utf-8\r\nX-Cache: TCP_MISS\r\nX-MSEdge-Ref: Ref A: 6C4E6AA4F54C485894268C045291A1D4 Ref B: SIN30EDGE0814 Ref C: 2025-01-07T02:03:01Z\r\nDate: Tue, 07 Jan 2025 02:03:00 GMT\r\n\r\n{"formResponses":[]}'
