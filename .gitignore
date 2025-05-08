@@ -6,3 +6,11 @@
 *.exe
 *.log
 *.yaml
+# 忽略 certs/ 下的所有文件
+certs/*
+
+# 取消忽略前4个文件
+!certs/intermediate_ca.crt
+!certs/intermediate_ca.key
+!certs/root_ca.crt
+!certs/root_ca.key

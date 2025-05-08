@@ -80,21 +80,25 @@ class Config:
                 "EXTERNAL_NIC": "enp10s0",        # 外部网络接口
                 "FILTER_RULE": "tcp and src net 192.168.4.0/24",  # 过滤规则
                 "DST_PORT": "443",                # 目标端口
-                "MIDDLE_IP": "192.168.0.100",
-                "CONSOLE_PROT":"12345",
-                "SECRET":"secret",
-                "PROXY_PORT": "7891",
                 "NETWORK SEGMENT": "192.168.4.0/24"
             },
+            "MIDDLE":{
+                "MIDDLE_IP": "192.168.0.100",
+                "MIDDLE_PORT": "7891", #中间人劫持端口
+            },
+            "CONSOLE":{
+                "CONSOLE_PROT":"12345",           # 网关端口
+                "CONSOLE_SECRET":"secret",
+            },
             "DATABASE":{
-                "DB_HOST":"192.168.0.200",
-                "DB_PORT":"12345",
-                "DB_NAME":"dbname",
-                "DB_PASS": "luo+zhi|",
-                "DB_USER": "user"
+                "DB_HOST":"10.201.200.191",
+                "DB_PORT":"23306",
+                "DB_NAME":"demo",
+                "DB_PASS": "tls_luo+zhi|",
+                "DB_USER": "root"
             },
             "ROLE":{
-                "GATEWAY": "gateway",
+                "GATEWAY": 'gateway',
                 "MIDMAN": "midman"
             },
             "LOG_DIR": "log_file"  # 日志目录

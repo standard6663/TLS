@@ -1,5 +1,5 @@
 # run_iptables.py
-from ..utils.config import Config,save_default_config
+from .utils.config import Config
 import subprocess
 import sys
 import os

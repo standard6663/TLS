@@ -4,8 +4,9 @@ import socket
 import struct
 import logging
 from ..cmdman.cmdman import CommandManager
-from ..cmdman.cmdpkt import Command, DateType, UpdateData, StopData,CommandPacket,RequestData
+from ..cmdman.cmdpkt import Command, DateType, UpdateData, StopData,CommandPacket,RequestData,ErrorData
 import time
+import json
 logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s - %(levelname)s - %(message)s')
 
@@ -50,7 +51,9 @@ class MidmanServer:
                 print(f"{data_obj.data}")
         except struct.error as e:
             logging.error(f"Data unpack error: {e}")
-            self.manager.send_error(b'Invalid data format')
+    def __send_error_message(self, error_code: int, error_message: str):
+        error_data = json.dumps({'code': error_code, 'message': error_message}).encode('utf-8') 
+        self.manager.send(CommandPacket(Command.ERROR, ErrorData(error_data)))
 
     def run(self):
         logging.info("Midman service starting...")
@@ -61,13 +64,18 @@ class MidmanServer:
                 if start_cmd.command_code == Command.START:
                     logging.info("Received START command")
                     break  # 跳出等待，进入主逻辑
-            
-            self.manager.m_exchange_rand()
-            print("随机数交换完成")
-            time.sleep(0.4)
-            self.manager.m_start_enc()
-            print("密钥交换完成")
-            self._handle_request_data(DateType.DATABSE)
+           
+            cmd_pkt1=self.manager.receive()
+            print(cmd_pkt1.data_obj.date_type)
+
+            cmd_pkt2=self.manager.receive()
+            print(cmd_pkt2.data_obj.date_type)
+
+            cmd_pkt3=self.manager.receive()
+            print(cmd_pkt3.data_obj.date_type)
+
+
+            self.__send_error_message(DateType.PORT, "sdsdsdsd")
             # 主循环处理其他命令
             while True:
                 cmd_pkt = self.manager.receive()

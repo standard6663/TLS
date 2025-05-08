@@ -144,7 +144,7 @@ def gen_intermediate_ca():
     current_dir = os.getcwd()
     root_key_path = os.path.join(current_dir, 'certs', 'root_ca.key')
     absolute_path = os.path.abspath(root_key_path)
-    print(f"绝对路径: {absolute_path}")
+    # print(f"绝对路径: {absolute_path}")
     root_cert_path = "./certs/root_ca.crt"
     intermediate_key_path = "./certs/intermediate_ca.key"
     intermediate_cert_path = "./certs/intermediate_ca.crt"
