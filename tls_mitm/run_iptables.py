@@ -42,6 +42,27 @@ def setup_middle():
     ]
     subprocess.run(command)
 
+def teardown_middle():
+    """
+    使用 subprocess 调用 bash 脚本清理 iptables 规则
+    
+    :param: 无
+    :return: 无
+    """
+    PROXY_PORT = config.get_deeply(["NETWORK", "PROXY_PORT"])
+    MIDDLE_IP = config.get_deeply(["NETWORK", "MIDDLE_IP"])
+    NETWORK_SEGMENT = config.get_deeply(["NETWORK", "NETWORK_SEGMENT"])
+    
+    command = [
+        "sudo", "bash", "tls_mitm/scripts/iptables_cleanup.sh",
+        PROXY_PORT, MIDDLE_IP, NETWORK_SEGMENT
+    ]
+    
+    try:
+        subprocess.run(command, check=True)
+        print("成功清理 iptables 规则")
+    except subprocess.CalledProcessError as e:
+        print(f"清理规则失败: {e}")
 
 if __name__ == "__main__":
     setup_network_routing()
