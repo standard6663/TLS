@@ -83,7 +83,7 @@ class Config:
                 "NETWORK SEGMENT": "192.168.4.0/24"
             },
             "MIDDLE":{
-                "MIDDLE_IP": "192.168.0.100",
+                "MIDDLE_IP": "127.0.0.1",
                 "MIDDLE_PORT": "7891", #中间人劫持端口
             },
             "CONSOLE":{
@@ -93,7 +93,7 @@ class Config:
             "DATABASE":{
                 "DB_HOST":"10.201.200.191",
                 "DB_PORT":"23306",
-                "DB_NAME":"demo",
+                "DB_NAME":"traffic_data",
                 "DB_PASS": "tls_luo+zhi|",
                 "DB_USER": "root"
             },

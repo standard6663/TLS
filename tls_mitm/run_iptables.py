@@ -25,6 +25,7 @@ def setup_network_routing():
     subprocess.run(command)
 
 
+#sudo iptables -t nat -A PREROUTING -s 192.168.4.0/24 -p tcp -j DNAT --to-destination 192.168.0.100:7891
 def setup_middle():
     """
     使用 subprocess 调用 bash 脚本，讲流量导给中间人
