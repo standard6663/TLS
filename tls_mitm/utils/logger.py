@@ -20,10 +20,10 @@ def create_logger(name: str) -> logging.Logger:
         handler = logging.FileHandler(logfile) # wirte log to file
     handler.setFormatter(formatter)
 
-    # create logger
-    logger = logging.getLogger(name)
-    # set logger handler
-    logger.addHandler(handler)
+    # # create logger
+    # logger = logging.getLogger(name)
+    # # set logger handler
+    # logger.addHandler(handler)
 
     # set log level
     level = CFG.get_deeply(['log', 'level'])
@@ -39,5 +39,13 @@ def create_logger(name: str) -> logging.Logger:
         handler.setLevel(logging.CRITICAL)
     else:
         handler.setLevel(logging.INFO)
+
+    # 创建/获取 Logger
+    logger = logging.getLogger(name)
+    logger.setLevel(logging.DEBUG)  # 关键：Logger 的级别 ≤ Handler 的级别
+
+    # 防止重复添加 Handler
+    if not logger.handlers:
+        logger.addHandler(handler)
 
     return logger

@@ -30,18 +30,18 @@ def setup_and_verify_iptables():
 
     :return: bool - 如果设置和验证成功返回True，否则返回False
     """
-    print("正在设置网络路由规则...")
+    logger.info("正在设置网络路由规则...")
     setup_network_routing()
 
-    print("正在设置中间人规则...")
+    logger.info("正在设置中间人规则...")
     setup_middle()
 
-    print("验证iptables规则...")
+    logger.info("验证iptables规则...")
     if check_iptables_rules():
-        print("所有iptables规则已成功设置!")
+        logger.info("所有iptables规则已成功设置!")
         return True
     else:
-        print("警告: 部分iptables规则未正确设置!")
+        logger.info("警告: 部分iptables规则未正确设置!")
         return False
 
 
@@ -56,9 +56,10 @@ def check_iptables_rules():
     EXTERNAL_IP = config.get_deeply(["NETWORK", "EXTERNAL_IP"])
     NET_BRIDGE = config.get_deeply(["NETWORK", "NET_BRIDGE"])
     EXTERNAL_NIC = config.get_deeply(["NETWORK", "EXTERNAL_NIC"])
+
     MIDDLE_PORT = config.get_deeply(["MIDDLE", "MIDDLE_PORT"])
-    MIDDLE_IP = config.get_deeply(["MIDDLE_PORT", "MIDDLE_IP"])
-    NETWORK_SEGMENT = config.get_deeply(["NETWORK", "NETWORK_SEGMENT"])
+    MIDDLE_IP = config.get_deeply(["MIDDLE", "MIDDLE_IP"])
+    NETWORK_SEGMENT = config.get_deeply(["NETWORK", "NETWORK SEGMENT"])
 
     all_rules_present = True
 
@@ -69,15 +70,7 @@ def check_iptables_rules():
             ["sudo", "iptables", "-L", "FORWARD", "-n", "-v"],
             capture_output=True, text=True, check=True
         )
-        if f"{INSIDE_IP}.*{NET_BRIDGE}" not in forward_check.stdout:
-            all_rules_present = False
-
-        # 检查NAT表中的规则
-        nat_check = subprocess.run(
-            ["sudo", "iptables", "-t", "nat", "-L", "-n", "-v"],
-            capture_output=True, text=True, check=True
-        )
-        if f"{EXTERNAL_IP}.*{EXTERNAL_NIC}" not in nat_check.stdout:
+        if f"{NET_BRIDGE}" not in forward_check.stdout:
             all_rules_present = False
 
         # 检查中间人规则
@@ -86,21 +79,13 @@ def check_iptables_rules():
             ["sudo", "iptables", "-t", "nat", "-L", "PREROUTING", "-n", "-v"],
             capture_output=True, text=True, check=True
         )
-        if f"{NETWORK_SEGMENT}.*{MIDDLE_PORT}.*{MIDDLE_IP}" not in prerouting_check.stdout:
-            all_rules_present = False
-
-        # 检查OUTPUT链中的重定向规则(如果有)
-        output_check = subprocess.run(
-            ["sudo", "iptables", "-t", "nat", "-L", "OUTPUT", "-n", "-v"],
-            capture_output=True, text=True, check=True
-        )
-        if f"{NETWORK_SEGMENT}.*{MIDDLE_PORT}.*{MIDDLE_IP}" not in output_check.stdout:
+        if f"{MIDDLE_PORT}" not in prerouting_check.stdout:
             all_rules_present = False
 
         return all_rules_present
 
     except subprocess.CalledProcessError as e:
-        print(f"检查iptables规则时出错: {e}")
+        logger.error(f"检查iptables规则时出错: {e}")
         return False
 
 
@@ -134,7 +119,6 @@ class GatewayClient:
             ["DATABASE", "DB_PASS"])
         self.DB_USER = config.get_deeply(
             ["DATABASE", "DB_USER"])
-        print("初始化成")
     def _load_cert_data(self) -> bytes:
         """加载证书数据并格式化为JSON"""
         gen_intermediate_ca()
@@ -143,7 +127,7 @@ class GatewayClient:
             "INTERMEDIATE_CA_KEY": self._load_file(self.cert_files[CertType.INTERMEDIATE_CA_KEY]).decode('utf-8'),
             "INTERMEDIATE_CA_CERT": self._load_file(self.cert_files[CertType.INTERMEDIATE_CA_CERT]).decode('utf-8')
         }
-        print("load成功")
+        logger.info("load成功")
         return json.dumps(cert_data).encode('utf-8')
 
     def _prepare_database_info(self) -> bytes:
@@ -215,7 +199,7 @@ class GatewayClient:
 
             if req_type == DateType.CERTS:
                 data = self._load_cert_data()
-                print(data)
+                logger.debug(data)
                 self.manager.send(CommandPacket(
                     Command.UPDATE_DATA,
                     UpdateData(req_type, data)
@@ -258,7 +242,7 @@ class GatewayClient:
                 UpdateData(DateType.CERTS, data)
             ))
             port = int(self.MIDDLE_PORT)
-            port_data = struct.pack('>H', port)
+            port_data = struct.pack('<H', port)
             self.manager.send(CommandPacket(Command.UPDATE_DATA,
                                             UpdateData(DateType.PORT, port_data)))
 
@@ -268,7 +252,6 @@ class GatewayClient:
                 UpdateData(DateType.DATABSE, db_data)
             ))
             # 发送3个信息
-
             cmd_start = CommandPacket(Command.START, StartData())
             self.manager.send(cmd_start)
             logger.info("start")

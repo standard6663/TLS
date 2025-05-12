@@ -19,16 +19,9 @@ echo "NETWORK_SEGMENT: $NETWORK_SEGMENT"
 echo "Removing TCP DNAT rule..."
 sudo iptables -t nat -D PREROUTING -s "$NETWORK_SEGMENT" -p tcp -j DNAT --to-destination "$MIDDLE_IP:$PROXY_PORT" 2>/dev/null || echo "TCP DNAT rule not found (already removed?)"
 
-# 删除 DNAT 规则（UDP）
-echo "Removing UDP DNAT rule..."
-sudo iptables -t nat -D PREROUTING -s "$NETWORK_SEGMENT" -p udp -j DNAT --to-destination "$MIDDLE_IP:$PROXY_PORT" 2>/dev/null || echo "UDP DNAT rule not found (already removed?)"
-
 # 删除 MASQUERADE 规则（TCP）
 echo "Removing TCP MASQUERADE rule..."
 sudo iptables -t nat -D POSTROUTING -d "$MIDDLE_IP" -p tcp --dport "$PROXY_PORT" -j MASQUERADE 2>/dev/null || echo "TCP MASQUERADE rule not found (already removed?)"
 
-# 删除 MASQUERADE 规则（UDP）
-echo "Removing UDP MASQUERADE rule..."
-sudo iptables -t nat -D POSTROUTING -d "$MIDDLE_IP" -p udp --dport "$PROXY_PORT" -j MASQUERADE 2>/dev/null || echo "UDP MASQUERADE rule not found (already removed?)"
 
 echo "iptables rules cleanup completed."

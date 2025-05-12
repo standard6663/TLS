@@ -1,46 +1,90 @@
 # run_iptables.py
 from .utils.config import Config
+from .utils.logger import create_logger
 import subprocess
 import sys
 import os
 
 config = Config()
-
+logger = create_logger(__name__)
 
 def setup_network_routing():
     """
     使用 subprocess 调用 bash 脚本，并将配置项作为参数传递
+    如果规则已存在则不添加
 
     :param: 无
     :return: 无
     """
-    INSIDE_IP = config.get_deeply(["NETWORK", "INSIDE_IP"])
-    EXTERNAL_IP = config.get_deeply(["NETWORK", "EXTERNAL_IP"])
-    NET_BRIDGE = config.get_deeply(["NETWORK", "NET_BRIDGE"])
-    EXTERNAL_NIC = config.get_deeply(["NETWORK", "EXTERNAL_NIC"])
-    command = [
-        "sudo", "bash", "tls_mitm/scripts/iptables_config.sh",
-        INSIDE_IP, EXTERNAL_IP, NET_BRIDGE, EXTERNAL_NIC
-    ]
-    subprocess.run(command)
+    try:
+        INSIDE_IP = config.get_deeply(["NETWORK", "INSIDE_IP"])
+        EXTERNAL_IP = config.get_deeply(["NETWORK", "EXTERNAL_IP"])
+        NET_BRIDGE = config.get_deeply(["NETWORK", "NET_BRIDGE"])
+        EXTERNAL_NIC = config.get_deeply(["NETWORK", "EXTERNAL_NIC"])
+        
+        # 检查规则是否已存在
+        check_cmd = [
+            "sudo", "iptables", "-C", "FORWARD",
+            "-i", NET_BRIDGE, "-o", EXTERNAL_NIC, "-j", "ACCEPT"
+        ]
+        
+        # 如果检查命令失败(规则不存在)，则执行添加命令
+        result = subprocess.run(check_cmd, stderr=subprocess.PIPE)
+        if result.returncode != 0:
+            command = [
+                "sudo", "bash", "tls_mitm/scripts/iptables_config.sh",
+                INSIDE_IP, EXTERNAL_IP, NET_BRIDGE, EXTERNAL_NIC
+            ]
+            subprocess.run(command, check=True)
+            logger.info("网络路由规则添加成功")
+        else:
+            logger.info("网络路由规则已存在，无需重复添加")
+    except subprocess.CalledProcessError as e:
+        logger.erroe(f"执行失败! 错误:{e.stderr}")
+        raise
+    except Exception as e:
+        logger.error(f"配置错误: {str(e)}")
+        raise
 
 
-#sudo iptables -t nat -A PREROUTING -s 192.168.4.0/24 -p tcp -j DNAT --to-destination 192.168.0.100:7891
 def setup_middle():
     """
-    使用 subprocess 调用 bash 脚本，讲流量导给中间人
+    使用 subprocess 调用 bash 脚本，将流量导给中间人
+    如果规则已存在则不添加
 
     :param: 无
     :return: 无
     """
-    PROXY_PORT = config.get_deeply(["NETWORK", "PROXY_PORT"])
-    MIDDLE_IP = config.get_deeply(["NETWORK", "MIDDLE_IP"])
-    NETWORK_SEGMENT = config.get_deeply(["NETWORK", "NETWORK_SEGMENT"])
-    command = [
-        "sudo", "bash", "tls_mitm/scripts/iptables_middle.sh",
-        PROXY_PORT, MIDDLE_IP,NETWORK_SEGMENT
-    ]
-    subprocess.run(command)
+    try:
+        MIDDLE_PORT = config.get_deeply(["MIDDLE", "MIDDLE_PORT"])
+        MIDDLE_IP = config.get_deeply(["MIDDLE", "MIDDLE_IP"])
+        NETWORK_SEGMENT = config.get_deeply(["NETWORK", "NETWORK SEGMENT"])
+        
+        # 检查规则是否已存在
+        check_cmd = [
+            "sudo", "iptables", "-t", "nat", "-C", "PREROUTING",
+            "-s", NETWORK_SEGMENT, "-p", "tcp", "-j", "DNAT",
+            "--to-destination", f"{MIDDLE_IP}:{MIDDLE_PORT}"
+        ]
+        
+        # 如果检查命令失败(规则不存在)，则执行添加命令
+        result = subprocess.run(check_cmd, stderr=subprocess.PIPE)
+        if result.returncode != 0:
+            command = [
+                "sudo", "bash", "tls_mitm/scripts/iptables_middle.sh",
+                MIDDLE_PORT, MIDDLE_IP, NETWORK_SEGMENT
+            ]
+            logger.info("执行命令:", " ".join(command))
+            result = subprocess.run(command, check=True, text=True, capture_output=True)
+            logger.info("执行成功:", result.stdout)
+        else:
+            logger.info("中间人规则已存在，无需重复添加")
+    except subprocess.CalledProcessError as e:
+        logger.error(f"执行失败! 错误:{e.stderr}")
+        raise
+    except Exception as e:
+        logger.error(f"配置错误: {str(e)}")
+        raise
 
 def teardown_middle():
     """
@@ -49,13 +93,13 @@ def teardown_middle():
     :param: 无
     :return: 无
     """
-    PROXY_PORT = config.get_deeply(["NETWORK", "PROXY_PORT"])
-    MIDDLE_IP = config.get_deeply(["NETWORK", "MIDDLE_IP"])
-    NETWORK_SEGMENT = config.get_deeply(["NETWORK", "NETWORK_SEGMENT"])
+    MIDDLE_PORT = config.get_deeply(["MIDDLE", "MIDDLE_PORT"])
+    MIDDLE_IP = config.get_deeply(["MIDDLE", "MIDDLE_IP"])
+    NETWORK_SEGMENT = config.get_deeply(["NETWORK", "NETWORK SEGMENT"])
     
     command = [
         "sudo", "bash", "tls_mitm/scripts/iptables_cleanup.sh",
-        PROXY_PORT, MIDDLE_IP, NETWORK_SEGMENT
+        MIDDLE_PORT, MIDDLE_IP, NETWORK_SEGMENT
     ]
     
     try:

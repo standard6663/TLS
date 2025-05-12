@@ -24,10 +24,15 @@ sudo iptables -t nat -A POSTROUTING -o $EXTERNAL_NIC -j MASQUERADE
 
 echo "Applying FORWARD rules..."
 sudo iptables -A FORWARD -i $NET_BRIDGE -o $EXTERNAL_NIC -j ACCEPT
-sudo iptables -A FORWARD -i $EXTERNAL_NIC -o $NET_BRIDGE -j ACCEPT
 
 echo "iptables rules applied successfully."
 
 
 #sudo iptables -t nat -A PREROUTING -s 192.168.4.0/24 -p tcp -j DNAT --to-destination 192.168.0.100:7891
 #sudo iptables -t nat -A POSTROUTING -d 192.168.0.100 -p tcp --dport 7891 -j MASQUERADE
+
+# sudo iptables -t nat -A POSTROUTING -o enp10s0 -j MASQUERADE
+# ## 数据包的源 IP 地址替换为发出接口
+# sudo iptables -A FORWARD -i br0 -o enp10s0 -j ACCEPT
+# ## 允许从 br0 接口进来的数据包转发到 enp10s0 接口
+# sudo iptables -A FORWARD -i enp10s0 -o br0  -j ACCEPT

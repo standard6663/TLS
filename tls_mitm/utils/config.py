@@ -70,7 +70,7 @@ class Config:
         return {
             "log": {
                 "file": "stdout",  # STDOUT or `filename`
-                "level": "info",   # debug, info, warning, error, critical
+                "level": "debug",   # debug, info, warning, error, critical
             },
             "NETWORK": {
                 "DEVICE": "127.0.0.1",
@@ -83,12 +83,12 @@ class Config:
                 "NETWORK SEGMENT": "192.168.4.0/24"
             },
             "MIDDLE":{
-                "MIDDLE_IP": "127.0.0.1",
+                "MIDDLE_IP": "192.168.0.112",
                 "MIDDLE_PORT": "7891", #中间人劫持端口
             },
             "CONSOLE":{
-                "CONSOLE_PROT":"12345",           # 网关端口
-                "CONSOLE_SECRET":"secret",
+                "CONSOLE_PROT":"12039",           # 网关端口
+                "CONSOLE_SECRET":"midman_secret",
             },
             "DATABASE":{
                 "DB_HOST":"10.201.200.191",
