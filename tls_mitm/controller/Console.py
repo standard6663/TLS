@@ -11,10 +11,10 @@ import json
 from enum import IntEnum, unique
 import subprocess
 from ..run_iptables import setup_network_routing, setup_middle
-
+import logging
 config = Config()
-logger = create_logger(__name__)
-
+logger = logging.getLogger(__name__)
+RETRY_DELAY = 5
 
 @unique
 class CertType(IntEnum):
@@ -176,7 +176,7 @@ class GatewayClient:
                 ))
             elif error_code == DateType.PORT:
                 port = int(self.MIDDLE_PORT)
-                port_data = struct.pack('>H', port)
+                port_data = struct.pack('<H', port)
                 self.manager.send(CommandPacket(Command.UPDATE_DATA,
                                                 UpdateData(DateType.PORT, port_data)))
             elif error_code == DateType.DATABSE:
@@ -234,6 +234,7 @@ class GatewayClient:
             logger.error(f"Send failed: {e}")
 
     def run(self):
+        
         try:
             setup_and_verify_iptables()
             data = self._load_cert_data()
@@ -271,14 +272,9 @@ class GatewayClient:
                         self._handle_error(cmd_pkt)
                 except Exception as e:
                     logger.error(f"Command handlFing error: {e}")
-                    break
-            logger.info("收到STOP")
-
+                    time.sleep(RETRY_DELAY)
         except Exception as e:
-            logger.error(f"Connection error: {e}")
-        finally:
-            logger.info("Connection closed")
-
+            logger.error(f"Error: {e}")
 
 if __name__ == "__main__":
     GatewayClient().run()
