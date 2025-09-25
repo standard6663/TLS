@@ -17,12 +17,12 @@ echo "NETWORK_SEGMENT: $NETWORK_SEGMENT"
 
 # 设置DNAT规则
 echo "添加DNAT规则..."
-sudo iptables -t nat -I PREROUTING -s "$NETWORK_SEGMENT" -p tcp -j DNAT --to-destination "$MIDDLE_IP:$PROXY_PORT"
+ iptables -t nat -I PREROUTING -s "$NETWORK_SEGMENT" -p tcp -j DNAT --to-destination "$MIDDLE_IP:$PROXY_PORT"
 
 
 # 设置MASQUERADE规则
 echo "添加MASQUERADE规则..."
-sudo iptables -t nat -I POSTROUTING -d "$MIDDLE_IP" -p tcp --dport "$PROXY_PORT" -j MASQUERADE
+ iptables -t nat -I POSTROUTING -d "$MIDDLE_IP" -p tcp --dport "$PROXY_PORT" -j MASQUERADE
 
 
 echo "iptables规则设置完成"

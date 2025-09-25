@@ -24,23 +24,23 @@ def setup_network_routing():
         
         # 检查规则是否已存在
         check_cmd = [
-            "sudo", "iptables", "-C", "FORWARD",
+            "iptables", "-C", "FORWARD",
             "-i", NET_BRIDGE, "-o", EXTERNAL_NIC, "-j", "ACCEPT"
         ]
         
         # 如果检查命令失败(规则不存在)，则执行添加命令
-        result = subprocess.run(check_cmd, stderr=subprocess.PIPE)
+        result = subprocess.run(check_cmd, stderr=subprocess.PIPE,encoding='utf-8')
         if result.returncode != 0:
             command = [
-                "sudo", "bash", "tls_mitm/scripts/iptables_config.sh",
+                "bash", "tls_mitm/scripts/iptables_config.sh",
                 INSIDE_IP, EXTERNAL_IP, NET_BRIDGE, EXTERNAL_NIC
             ]
-            subprocess.run(command, check=True)
+            subprocess.run(command, check=True,encoding='utf-8')
             logger.info("网络路由规则添加成功")
         else:
             logger.info("网络路由规则已存在，无需重复添加")
     except subprocess.CalledProcessError as e:
-        logger.erroe(f"执行失败! 错误:{e.stderr}")
+        logger.error(f"执行失败! 错误:{e.stderr}")
         raise
     except Exception as e:
         logger.error(f"配置错误: {str(e)}")
@@ -62,21 +62,21 @@ def setup_middle():
         
         # 检查规则是否已存在
         check_cmd = [
-            "sudo", "iptables", "-t", "nat", "-C", "PREROUTING",
+            "iptables", "-t", "nat", "-C", "PREROUTING",
             "-s", NETWORK_SEGMENT, "-p", "tcp", "-j", "DNAT",
             "--to-destination", f"{MIDDLE_IP}:{MIDDLE_PORT}"
         ]
         
         # 如果检查命令失败(规则不存在)，则执行添加命令
-        result = subprocess.run(check_cmd, stderr=subprocess.PIPE)
+        result = subprocess.run(check_cmd, stderr=subprocess.PIPE, encoding='utf-8')
         if result.returncode != 0:
             command = [
-                "sudo", "bash", "tls_mitm/scripts/iptables_middle.sh",
+                "bash", "tls_mitm/scripts/iptables_middle.sh",
                 MIDDLE_PORT, MIDDLE_IP, NETWORK_SEGMENT
             ]
-            logger.info("执行命令:", " ".join(command))
-            result = subprocess.run(command, check=True, text=True, capture_output=True)
-            logger.info("执行成功:", result.stdout)
+            logger.info("执行命令: %s", " ".join(command))
+            result = subprocess.run(command, check=True, text=True, capture_output=True, encoding='utf-8')
+            logger.info("执行成功: %s", result.stdout)
         else:
             logger.info("中间人规则已存在，无需重复添加")
     except subprocess.CalledProcessError as e:
@@ -98,12 +98,12 @@ def teardown_middle():
     NETWORK_SEGMENT = config.get_deeply(["NETWORK", "NETWORK SEGMENT"])
     
     command = [
-        "sudo", "bash", "tls_mitm/scripts/iptables_cleanup.sh",
+        "bash", "tls_mitm/scripts/iptables_cleanup.sh",
         MIDDLE_PORT, MIDDLE_IP, NETWORK_SEGMENT
     ]
     
     try:
-        subprocess.run(command, check=True)
+        subprocess.run(command, check=True, encoding='utf-8', capture_output=True)
         print("成功清理 iptables 规则")
     except subprocess.CalledProcessError as e:
         print(f"清理规则失败: {e}")

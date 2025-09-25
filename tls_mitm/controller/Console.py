@@ -67,7 +67,7 @@ def check_iptables_rules():
         # 检查网络路由规则
         # 检查FORWARD链中的规则
         forward_check = subprocess.run(
-            ["sudo", "iptables", "-L", "FORWARD", "-n", "-v"],
+            [ "iptables", "-L", "FORWARD", "-n", "-v"],
             capture_output=True, text=True, check=True
         )
         if f"{NET_BRIDGE}" not in forward_check.stdout:
@@ -76,7 +76,7 @@ def check_iptables_rules():
         # 检查中间人规则
         # 检查PREROUTING链中的重定向规则
         prerouting_check = subprocess.run(
-            ["sudo", "iptables", "-t", "nat", "-L", "PREROUTING", "-n", "-v"],
+            ["iptables", "-t", "nat", "-L", "PREROUTING", "-n", "-v"],
             capture_output=True, text=True, check=True
         )
         if f"{MIDDLE_PORT}" not in prerouting_check.stdout:
@@ -128,7 +128,7 @@ class GatewayClient:
             "INTERMEDIATE_CA_CERT": self._load_file(self.cert_files[CertType.INTERMEDIATE_CA_CERT]).decode('utf-8')
         }
         logger.info("load成功")
-        return json.dumps(cert_data).encode('utf-8')
+        return json.dumps(cert_data, ensure_ascii=False).encode('utf-8')
 
     def _prepare_database_info(self) -> bytes:
         """准备数据库信息JSON数据（UTF-8编码）"""

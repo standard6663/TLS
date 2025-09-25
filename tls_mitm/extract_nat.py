@@ -12,7 +12,7 @@ config = Config()
 
 class ConntrackMonitor:
     def __init__(self):
-        self.CONNTRACK_CMD = "sudo conntrack -E --output timestamp"
+        self.CONNTRACK_CMD = "conntrack -E --output timestamp"
         self.shutdown_flag = False
         self.list_lock = Lock()
         self.connections_list = []
@@ -104,12 +104,12 @@ class ConntrackMonitor:
             "password": self.DB_PASS,
             "database": self.DB_NAME,
         }
-            print("Data to be saved to database:")
-            print(f"Original IP: {event.get('original_ip')}")
-            print(f"Original Port: {event.get('original_port')}")
-            print(f"NAT IP: {event.get('nat_ip')}")
-            print(f"NAT Port: {event.get('nat_port')}")
-            print("------------------------------")
+            # print("Data to be saved to database:")
+            # print(f"Original IP: {event.get('original_ip')}")
+            # print(f"Original Port: {event.get('original_port')}")
+            # print(f"NAT IP: {event.get('nat_ip')}")
+            # print(f"NAT Port: {event.get('nat_port')}")
+            # print("------------------------------")
             connection = pymysql.connect(**self.DB_CONFIG)
             cursor = connection.cursor()
 
@@ -129,7 +129,7 @@ class ConntrackMonitor:
             ))
             
             connection.commit()
-            print("数据写入成功:", event)  # 调试打印
+            #print("数据写入成功:", event)  # 调试打印
 
         except Exception as e:
             print(f"数据库写入失败: {str(e)}")
