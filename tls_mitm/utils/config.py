@@ -77,7 +77,7 @@ class Config:
                 "INSIDE_IP": "192.168.4.1",       # 内部IP地址
                 "EXTERNAL_IP": "192.168.0.112",   # 外部IP地址
                 "NET_BRIDGE": "br0",             # 网络桥接接口
-                "EXTERNAL_NIC": "enp10s0",        # 外部网络接口
+                "EXTERNAL_NIC": "enp7s0",        # 外部网络接口
                 "FILTER_RULE": "tcp and src net 192.168.4.0/24",  # 过滤规则
                 "DST_PORT": "443",                # 目标端口
                 "NETWORK SEGMENT": "192.168.4.0/24"

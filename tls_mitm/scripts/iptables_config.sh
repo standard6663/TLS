@@ -24,7 +24,7 @@ echo "Applying POSTROUTING rule..."
 
 echo "Applying FORWARD rules..."
  iptables -A FORWARD -i $NET_BRIDGE -o $EXTERNAL_NIC -j ACCEPT
-
+ iptables -A FORWARD -i $EXTERNAL_NIC -o $NET_BRIDGE  -j ACCEPT
 echo "iptables rules applied successfully."
 
 
