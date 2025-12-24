@@ -91,7 +91,7 @@ def check_iptables_rules():
 
 class GatewayClient:
     def __init__(self):
-        config.save_default_config()
+        # config.save_default_config()
         console_port = config.get_deeply(["CONSOLE", "CONSOLE_PROT"])
         console_secret = config.get_deeply(["CONSOLE", "CONSOLE_SECRET"])
         bytes_secret = console_secret.encode('utf-8')
@@ -105,7 +105,7 @@ class GatewayClient:
             CertType.INTERMEDIATE_CA_KEY: "certs/intermediate_ca.key",
             CertType.INTERMEDIATE_CA_CERT: "certs/intermediate_ca.crt"
         }
-        config.save_default_config()
+        #config.save_default_config()
 
         self.MIDDLE_IP = config.get_deeply(["MIDDLE", "MIDDLE_IP"])
         self.MIDDLE_PORT = config.get_deeply(["MIDDLE", "MIDDLE_PORT"])

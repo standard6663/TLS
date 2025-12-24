@@ -1,70 +1,58 @@
-# -------- 第一阶段：构建 --------
-FROM python:3.12-slim AS builder
+# 第一阶段：编译环境
+FROM ubuntu:24.04 AS builder
 
-# 安装系统依赖，编译工具和 pycairo 相关库
-RUN apt-get update && apt-get install -y sudo \
-    patchelf \
-    python3-brlapi \
-    pkg-config \
-    libcairo2-dev \
-    gcc \
-    g++ \
-    make \
+# 设置非交互式安装
+ENV DEBIAN_FRONTEND=noninteractive
+
+# 安装基础编译依赖
+RUN apt-get update && apt-get install -y \
+    python3 python3-pip python3-dev python3-venv \
+    build-essential gcc g++ curl git patchelf \
+    pkg-config libcairo2-dev \
     && rm -rf /var/lib/apt/lists/*
 
+
+# 创建Python虚拟环境
+COPY ./requirements.txt /tmp/
+RUN python3 -m venv /tmp/venv && \
+    bash -c "source /tmp/venv/bin/activate && \
+    pip install -r /tmp//requirements.txt"
+
+# 复制项目文件到容器
 WORKDIR /app
-
-# 复制依赖文件
-COPY requirements.txt .
-
-# 创建虚拟环境，安装依赖和 Nuitka
-RUN python -m venv /opt/venv \
-    && /opt/venv/bin/pip install --upgrade pip \
-    && /opt/venv/bin/pip install nuitka \
-    && /opt/venv/bin/pip install -r requirements.txt
-
-# 复制项目代码
 COPY . .
 
-# 用 Nuitka 编译 start.py，输出到 build 目录
-RUN /opt/venv/bin/python -m nuitka \
-    --standalone \
-    --output-dir=build \
-    start.py
+# 执行Nuitka编译（根据CPU核心数调整--jobs参数）
+RUN bash -c "source /tmp/venv/bin/activate && \
+    python3 -m nuitka \
+        --standalone \
+        --follow-imports \
+        --jobs=$(nproc) \
+        --output-dir=./build \
+        ./start.py"
 
-# 检查生成的文件并重命名
-RUN if [ -f "build/start.dist/start" ]; then \
-        mv build/start.dist/start build/start.dist/run.bin; \
-    elif [ -f "build/start.dist/start.bin" ]; then \
-        mv build/start.dist/start.bin build/start.dist/run.bin; \
-    else \
-        echo "Error: No compiled file found"; \
-        ls -la build/start.dist/; \
-        exit 1; \
-    fi
-
-# -------- 第二阶段：运行 --------
-FROM debian:bookworm-slim
+# 第二阶段：运行时环境
+FROM ubuntu:24.04
 
 # 安装运行时依赖
-RUN apt-get update && apt-get install -y \
-    iptables \
-    sudo \
+RUN apt-get update && \
+    apt-get install -y \
+    python3 \
+    # 如果包含二进制组件可能需要额外依赖
     libssl3 \
-    libstdc++6 \
-    zlib1g \
     ca-certificates \
-    python3-brlapi \
+    conntrack \
+    iptables \
     && rm -rf /var/lib/apt/lists/*
 
-ENV LANG C.UTF-8
+# 设置工作目录
 WORKDIR /app
 
-# 复制编译产物和配置文件
-COPY --from=builder /app/build/start.dist/ /app/
-COPY --from=builder /app/config.default.yaml /app/
-COPY --from=builder /app/tls_mitm/scripts /app/tls_mitm/scripts
-COPY --from=builder /app/certs /app/certs
+# 从编译阶段复制生成的可执行文件
+COPY --from=builder /app/build/start.dist/ .
+COPY tls_mitm/scripts /app/tls_mitm/scripts
+COPY certs /app/certs
+RUN chmod +x /app/tls_mitm/scripts/*.sh
 
-# 容器启动执行 run.bin
-CMD ["./run.bin"]
+# 设置容器启动命令
+CMD ["./start.bin"]

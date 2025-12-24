@@ -3,7 +3,7 @@ from tls_mitm.controller.Console import GatewayClient
 
 
 if __name__ == "__main__":
-    monitor = ConntrackMonitor()
+    # monitor = ConntrackMonitor()
     gateway = GatewayClient()
-    monitor.start_monitoring()
+    # monitor.start_monitoring()
     gateway.run()
