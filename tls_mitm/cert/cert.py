@@ -88,7 +88,8 @@ def sign_intermediate_ca(csr, root_private_key, root_cert, validity_days=365 * 5
     :return: 生成的二级 CA 证书对象
     """
     # 定义证书有效期
-    validity_start = datetime.datetime.now(datetime.UTC)
+    # validity_start = datetime.datetime.now(datetime.UTC)
+    validity_start = datetime.datetime.now(datetime.UTC) - datetime.timedelta(days=2)
     validity_end = validity_start + datetime.timedelta(days=validity_days)
 
     # 生成二级 CA 证书
