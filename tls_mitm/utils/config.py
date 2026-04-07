@@ -79,7 +79,7 @@ class Config:
                 "NET_BRIDGE": "br0",             # 网络桥接接口
                 "EXTERNAL_NIC": "enp7s0",        # 外部网络接口
                 "FILTER_RULE": "tcp and src net 192.168.4.0/24",  # 过滤规则
-                "DST_PORT": "443",                # 目标端口
+                # "DST_PORT": "443",                # 目标端口
                 "NETWORK SEGMENT": "192.168.4.0/24"
             },
             "MIDDLE":{

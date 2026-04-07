@@ -52,12 +52,12 @@ def generate_private_key():
     )
 
 
-def create_intermediate_csr(private_key, common_name="Example Intermediate CA"):
+def create_intermediate_csr(private_key, common_name="Trust Intermediate CA"):
     """
     创建二级 CA 的证书签名请求（CSR）
 
     :param private_key: 二级 CA 的私钥，是一个 PrivateKey 对象
-    :param common_name: 二级 CA 的常用名称（默认值为 "Example Intermediate CA"）
+    :param common_name: 二级 CA 的常用名称（默认值为 "Trust Intermediate CA"）
     :return: 证书签名请求（CSR）
     """
     # 二级 CA 主题信息
@@ -65,7 +65,7 @@ def create_intermediate_csr(private_key, common_name="Example Intermediate CA"):
         x509.NameAttribute(NameOID.COUNTRY_NAME, u"CN"),
         x509.NameAttribute(NameOID.STATE_OR_PROVINCE_NAME, u"Shanghai"),
         x509.NameAttribute(NameOID.LOCALITY_NAME, u"Shanghai"),
-        x509.NameAttribute(NameOID.ORGANIZATION_NAME, u"Example Organization"),
+        x509.NameAttribute(NameOID.ORGANIZATION_NAME, u"Sectigo Limited"),
         x509.NameAttribute(NameOID.COMMON_NAME, common_name),
     ])
 
