@@ -78,36 +78,50 @@ def create_intermediate_csr(private_key, common_name="Trust Intermediate CA"):
 
 
 def sign_intermediate_ca(csr, root_private_key, root_cert, validity_days=365 * 5):
-    """
-    使用根证书签发二级 CA 证书
-
-    :param csr: 证书签名请求（CSR）
-    :param root_private_key: 根私钥对象
-    :param root_cert: 根证书对象
-    :param validity_days: 证书有效期（天）
-    :return: 生成的二级 CA 证书对象
-    """
-    # 定义证书有效期
-    # validity_start = datetime.datetime.now(datetime.UTC)
-    validity_start = datetime.datetime.now(datetime.UTC) - datetime.timedelta(days=2)
+    validity_start = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=1)
     validity_end = validity_start + datetime.timedelta(days=validity_days)
 
-    # 生成二级 CA 证书
-    intermediate_cert = (
+    intermediate_public_key = csr.public_key()
+
+    intermediate_cert_builder = (
         x509.CertificateBuilder()
         .subject_name(csr.subject)
-        .issuer_name(root_cert.subject)  # 由根证书签名
-        .public_key(csr.public_key())
+        .issuer_name(root_cert.subject)
+        .public_key(intermediate_public_key)
         .serial_number(x509.random_serial_number())
         .not_valid_before(validity_start)
         .not_valid_after(validity_end)
+        # 这是 CA 证书 + pathLen=0 表示它下面不能再签中间 CA，只能签叶子
+        .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
+        # 中间 CA 必须具备签证书/签 CRL 的 key usage
         .add_extension(
-            x509.BasicConstraints(ca=True, path_length=0),  # 标识为 CA 证书
+            x509.KeyUsage(
+                digital_signature=False,
+                content_commitment=False,
+                key_encipherment=False,
+                data_encipherment=False,
+                key_agreement=False,
+                key_cert_sign=True,
+                crl_sign=True,
+                encipher_only=False,
+                decipher_only=False,
+            ),
             critical=True,
         )
-        .sign(root_private_key, hashes.SHA256(), default_backend())
+        # 标识符：SKI/AKI（很常见，很多链构建会依赖）
+        .add_extension(
+            x509.SubjectKeyIdentifier.from_public_key(intermediate_public_key),
+            critical=False,
+        )
+        .add_extension(
+            x509.AuthorityKeyIdentifier.from_issuer_public_key(root_cert.public_key()),
+            critical=False,
+        )
     )
 
+    intermediate_cert = intermediate_cert_builder.sign(
+        root_private_key, hashes.SHA256(), default_backend()
+    )
     return intermediate_cert
 
 
