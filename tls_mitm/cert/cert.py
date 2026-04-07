@@ -267,37 +267,75 @@ def extract_cert_fields(source_cert_path, intermediate_cert_path):
     return subject, issuer, validity_start, validity_end, extensions
 
 
-def sign_website_cert_with_custom_fields(subject, issuer, validity_start, validity_end, extensions,
-                                         public_key, intermediate_private_key):
+def sign_website_cert_with_custom_fields(
+    subject,
+    issuer,
+    validity_start,
+    validity_end,
+    extensions,
+    public_key,
+    intermediate_private_key,
+    intermediate_cert,
+    *,
+    drop_aia_crldp: bool = True,
+):
     """
-    使用二级 CA 签发网站证书，替换证书字段
+    目标：尽量保持源站证书字段不变，只是用你的 Intermediate CA 重新签发。
 
-    :param subject: 证书主题
-    :param issuer: 证书颁发者
-    :param validity_start: 证书有效期开始时间
-    :param validity_end: 证书有效期结束时间
-    :param extensions: 扩展字段
-    :param public_key: 网站公钥
-    :param intermediate_private_key: 二级 CA 私钥
-    :return: 签发后的证书对象
+    现实约束：
+    - issuer / serial / signature 必然变化
+    - AKI 必须重建为指向你的 Intermediate CA
+    - AIA/CRLDP/Policies/SCT 等扩展若保留，语义可能仍指向原 CA；默认删除 AIA/CRLDP
     """
+
     website_cert = (
         x509.CertificateBuilder()
         .subject_name(subject)
-        .issuer_name(issuer)
+        .issuer_name(issuer)  # 通常应是 intermediate_cert.subject
         .public_key(public_key)
         .serial_number(x509.random_serial_number())
         .not_valid_before(validity_start)
         .not_valid_after(validity_end)
     )
 
+    # OID 常量
+    OID_AKI = x509.oid.ExtensionOID.AUTHORITY_KEY_IDENTIFIER
+    OID_SKI = x509.oid.ExtensionOID.SUBJECT_KEY_IDENTIFIER
+    OID_AIA = x509.oid.ExtensionOID.AUTHORITY_INFORMATION_ACCESS
+    OID_CRLDP = x509.oid.ExtensionOID.CRL_DISTRIBUTION_POINTS
+
+    # 复制扩展：跳过必须重建或建议删除的扩展
     for ext in extensions:
+        if ext.oid == OID_AKI:
+            continue  # 必须重建
+        if drop_aia_crldp and ext.oid in (OID_AIA, OID_CRLDP):
+            continue  # 内网重签一般不需要保留外部 CA 的 AIA/CRLDP
+
+        # 避免重复 OID（源证书如果异常包含重复扩展会抛错）
+        try:
+            website_cert = website_cert.add_extension(ext.value, critical=ext.critical)
+        except ValueError:
+            # 同 OID 重复等情况：直接跳过该扩展，避免整个签发失败
+            continue
+
+    # 如果源证书没有 SKI，可以补一个（可选；不想变就不补）
+    try:
+        website_cert.extensions.get_extension_for_oid(OID_SKI)
+    except x509.ExtensionNotFound:
         website_cert = website_cert.add_extension(
-            ext.value, critical=ext.critical)
+            x509.SubjectKeyIdentifier.from_public_key(public_key),
+            critical=False,
+        )
+
+    # 重建 AKI：必须指向你的 intermediate
+    website_cert = website_cert.add_extension(
+        x509.AuthorityKeyIdentifier.from_issuer_public_key(intermediate_cert.public_key()),
+        critical=False,
+    )
 
     signed_cert = website_cert.sign(
-        intermediate_private_key, hashes.SHA256(), default_backend())
-
+        intermediate_private_key, hashes.SHA256(), default_backend()
+    )
     return signed_cert
 
 
@@ -367,13 +405,24 @@ def gen_fake_cert(sni, intermediate_private_key, intermediate_cert, website_priv
     # 使用二级 CA 签发网站证书
     website_cert = sign_website_cert_with_custom_fields(
         subject, issuer, validity_start, validity_end, extensions,
-        website_private_key.public_key(), intermediate_private_key
+        website_private_key.public_key(), intermediate_private_key,intermediate_cert
     )
 
     # 保存新证书和私钥，同时保存为 DER 格式
     save_cert_and_key_fake(website_cert, website_private_key,
                            output_cert_pem_path, output_key_path, output_cert_der_path)
 
+    # 生成 fullchain（leaf + intermediate）
+    print(f"[##] 开始生成 fullchain，包含: {output_cert_pem_path} 和 {intermediate_cert_path}")
+    fullchain_path = f"./certs/{sni}_fullchain.pem"
+    build_fullchain(
+        leaf_cert_path=output_cert_pem_path,
+        intermediate_cert_path=intermediate_cert_path,  # "./certs/intermediate_ca.crt"
+        root_cert_path="./certs/root_ca.crt",
+        fullchain_path=fullchain_path,
+        include_root=False,  # 常规不带 root；内网需要时可 True
+    )
+    log_manager.debug(f"[##] fullchain 已生成: {fullchain_path}")
     # 删除临时文件
     file_paths_to_delete = [f"./certs/{sni}_website_cert.crt"]
     delete_files(file_paths_to_delete)
@@ -411,3 +460,17 @@ def fake_cert(SNI):
         return None
 
     return output_cert_der_path
+
+def build_fullchain(leaf_cert_path, intermediate_cert_path, root_cert_path, fullchain_path, include_root=False):
+    with open(leaf_cert_path, "rb") as f:
+        leaf = f.read()
+    with open(intermediate_cert_path, "rb") as f:
+        inter = f.read()
+    chain = leaf + b"\n" + inter + b"\n"
+    if include_root:
+        with open(root_cert_path, "rb") as f:
+            root = f.read()
+        chain += root + b"\n"
+
+    with open(fullchain_path, "wb") as f:
+        f.write(chain)
